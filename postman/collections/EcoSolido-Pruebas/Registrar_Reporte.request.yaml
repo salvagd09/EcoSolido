@@ -1,0 +1,97 @@
+$kind: http-request
+url: "{{baseurl}}/reportes/registrar"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: reporte
+      value: "{{reporteJson}}"
+      contentType: application/json
+      description: ""
+      disabled: false
+    - type: file
+      key: fotos
+      src:
+        - /C:/Users/Usuario/Desktop/UTP8/Negociación y narrativa/EcoSolido-main/postman/globals/comprobante_prueba.jpg
+      description: ""
+      disabled: false
+scripts:
+  - type: beforeRequest
+    code: "const hoy = new Date();\r
+
+      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, \"0\")}-${String(hoy.getDate()).padStart(2, \"0\")}`;\r
+
+      const numero = String(Date.now()).slice(-7);\r
+
+      \r
+
+      pm.collectionVariables.set(\"numeroComprobante\", numero);\r
+
+      pm.collectionVariables.set(\"reporteJson\", JSON.stringify({\r
+
+      \    receptorId: Number(pm.collectionVariables.get(\"receptorId\")),\r
+
+      \    fechaEntrega: fecha,\r
+
+      \    tipoResiduo: \"CARTON\",\r
+
+      \    pesoKg: 25.5,\r
+
+      \    tipoComprobante: \"BOLETA\",\r
+
+      \    serie: \"B001\",\r
+
+      \    numero: numero,\r
+
+      \    observaciones: \"Prueba automatizada de Postman\",\r
+
+      \    declaraNoProceso: pm.collectionVariables.get(\"requiereDeclaracion\") === \"true\"\r
+
+      }));"
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"Responde 201 (creado)\", () => {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      const r = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Queda PENDIENTE de validación\", () => {\r
+
+      \    pm.expect(r.estado).to.eql(\"PENDIENTE\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Guarda peso y comprobante\", () => {\r
+
+      \    pm.expect(r.pesoKg).to.eql(25.5);\r
+
+      \    pm.expect(r.comprobante).to.eql(\"B001-\" + pm.collectionVariables.get(\"numeroComprobante\"));\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Subió la foto a Cloudinary\", () => {\r
+
+      \    pm.expect(r.urlsFotos).to.have.lengthOf(1);\r
+
+      \    pm.expect(r.urlsFotos[0]).to.include(\"cloudinary\");\r
+
+      });\r
+
+      \r
+
+      pm.collectionVariables.set(\"idReporte\", r.idReporte);"
+    language: text/javascript
+examples: .resources/Registrar_Reporte.resources/examples
+order: 8000

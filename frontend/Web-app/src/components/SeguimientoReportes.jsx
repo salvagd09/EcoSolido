@@ -249,11 +249,12 @@ export default function SeguimientoReportes() {
               <div key={reporte.idReporte} className="incidencia-tarjeta">
                 <div className="incidencia-tarjeta__header">
                   <h3 className="incidencia-tarjeta__titulo">
-                    {reporte.tipoResiduoEtiqueta} · {kg(reporte.pesoKg)}
+                    {reporte.tipoResiduoEtiqueta}
                   </h3>
                   <EstadoBadge estado={reporte.estado} />
                 </div>
-                <p className="incidencia-tarjeta__fecha">Entregado el {formatearFecha(reporte.fechaEntrega)}</p>
+                <p className="incidencia-tarjeta__cantidad">Cantidad: <span className="incidencia-parte_light">{kg(reporte.pesoKg)}</span></p>
+                <p className="incidencia-tarjeta__fecha">Fecha de entrega: <span className="incidencia-parte_light">{formatearFecha(reporte.fechaEntrega)}</span></p>
                 <p className="incidencia-tarjeta__descripcion">
                   <strong>Receptor:</strong> {reporte.receptorRazonSocial}
                 </p>

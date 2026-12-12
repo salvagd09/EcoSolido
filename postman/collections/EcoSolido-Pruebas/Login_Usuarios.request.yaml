@@ -1,0 +1,32 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/usuario/autenticar"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"nombreUsuario\": \"{{usuario}}\",\r
+
+    \    \"contrasena\": \"{{contrasena}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Responde 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      const data = pm.response.json();\r
+
+      pm.test(\"Devuelve un token\", () => {\r
+
+      \    pm.expect(data.token).to.be.a(\"string\");\r
+
+      });\r
+
+      pm.collectionVariables.set(\"token\", data.token);\r\n"
+    language: text/javascript
+order: 1000

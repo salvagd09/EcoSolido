@@ -1,0 +1,46 @@
+$kind: http-request
+url: "{{baseUrl}}/usuario/registrar"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"nombreCompleto\": \"Ana Gabriel\",\r
+
+    \    \"apellidoCompleto\": \"Prueba 3\",\r
+
+    \    \"ruc\": \"{{nuevoRuc}}\",\r
+
+    \    \"giro\": \"COMERCIO\",\r
+
+    \    \"telefono\": \"{{nuevoTelefono}}\",\r
+
+    \    \"correoElectronico\": \"{{nuevoCorreo}}\",\r
+
+    \    \"nombreUsuario\": \"{{nuevoUsuario}}\",\r
+
+    \    \"contrasena\": \"Clave1235!\",\r
+
+    \    \"preguntaSeguridad\": \"¿Color favorito?\",\r
+
+    \    \"respuestaPregunta\": \"azul\",\r
+
+    \    \"latitud\": -11.85,\r
+
+    \    \"longitud\": -77.05,\r
+
+    \    \"direccionTexto\": \"Av. Túpac Amaru 4500, Carabayllo\"\r
+
+    }"
+scripts:
+  - type: beforeRequest
+    code: ""
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"Responde sin giro\", () => {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      })"
+    language: text/javascript
+order: 4000

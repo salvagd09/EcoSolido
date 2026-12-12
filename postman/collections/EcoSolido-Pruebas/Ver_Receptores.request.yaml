@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/reportes/receptores"
+method: GET
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Responde con un estatus 200\", () =>{\r
+
+      \    pm.response.to.have.status(200);\r
+
+      })\r
+
+      pm.collectionVariables.set(\"receptorId\", pm.response.json()[0].id);"
+    language: text/javascript
+order: 6000

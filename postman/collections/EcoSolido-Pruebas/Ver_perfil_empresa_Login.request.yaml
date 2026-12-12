@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/reportes/perfil-empresa"
+method: GET
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Responde con un status 200\",()=>{\r
+
+      \    pm.response.to.have.status(200)\r
+
+      })\r
+
+      pm.collectionVariables.set(\"requiereDeclaracion\", String(pm.response.json().requiereDeclaracion))"
+    language: text/javascript
+order: 7000

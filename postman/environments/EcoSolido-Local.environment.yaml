@@ -1,0 +1,8 @@
+name: EcoSolido-Local
+values:
+  - key: baseUrl
+    value: ''
+  - key: usuario
+    value: ''
+  - key: contrasena
+    value: ''

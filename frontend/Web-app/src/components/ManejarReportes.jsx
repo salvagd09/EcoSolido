@@ -15,7 +15,7 @@ const CLASES_ESTADO = {
   resolved: 'estado--resolved'
 }
 
-export default function ManejarIncidencias({ incidencias: propsIncidencias }) {
+export default function ManejarReportes({ incidencias: propsIncidencias }) {
   const [filtroEstado, setFiltroEstado] = useState('todos')
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
   const [busqueda, setBusqueda] = useState('')
@@ -91,7 +91,7 @@ export default function ManejarIncidencias({ incidencias: propsIncidencias }) {
   })
   return (
     <main className="seguimiento">
-      <h2 className="seguimiento__title">Seguimiento de Incidencias</h2>
+      <h2 className="seguimiento__title">Seguimiento de Reportes</h2>
 
       <div className="seguimiento__controls">
         <div className="seguimiento__search">

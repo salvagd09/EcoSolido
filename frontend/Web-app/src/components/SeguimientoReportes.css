@@ -443,7 +443,9 @@
 }
 .incidencia-tarjeta__estado{
   margin-left:5px;
+  padding:5px;
   font-size:15px;
+  border-radius:5px;
 }
 .incidencia-tarjeta__header {
   display: flex;
@@ -469,15 +471,21 @@
   color: #888;
   margin-bottom: 8px;
 }
-
+.incidencia-parte_light{
+  font-weight:lighter !important;
+}
 .incidencia-tarjeta__descripcion {
-  font-size: calc(0.9rem*var(--font-scale,1));
+  font-size: calc(0.8rem*var(--font-scale,1));
   margin-bottom: 8px;
 }
-
+.incidencia-tarjeta__cantidad{
+  font-size: calc(0.8rem*var(--font-scale,1));
+  margin-bottom: 8px;
+  font-weight:bold;
+}
 .incidencia-tarjeta__ubicacion {
-  font-size: calc(0.85rem*var(--font-scale,1));
-    color: #888;
+  font-size: calc(0.8rem*var(--font-scale,1));
+  color: #888;
 }
 .registrar__help2-btn {
     background: none;

@@ -1,0 +1,22 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/usuario/autenticar"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"nombreUsuario\": \"{{usuario}}\",\r
+
+    \    \"contrasena\": \"prueba123\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Responde 401\", () => {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });\r\n"
+    language: text/javascript
+order: 2000

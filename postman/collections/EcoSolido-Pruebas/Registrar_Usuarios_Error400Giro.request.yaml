@@ -1,0 +1,78 @@
+$kind: http-request
+url: "{{baseUrl}}/usuario/registrar"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"nombreCompleto\": \"Ana Gabriel\",\r
+
+    \    \"apellidoCompleto\": \"Prueba 3\",\r
+
+    \    \"ruc\": \"{{nuevoRuc}}\",\r
+
+    \    \"telefono\": \"{{nuevoTelefono}}\",\r
+
+    \    \"correoElectronico\": \"{{nuevoCorreo}}\",\r
+
+    \    \"nombreUsuario\": \"{{nuevoUsuario}}\",\r
+
+    \    \"contrasena\": \"Clave1235!\",\r
+
+    \    \"preguntaSeguridad\": \"¿Color favorito?\",\r
+
+    \    \"respuestaPregunta\": \"azul\",\r
+
+    \    \"latitud\": -11.85,\r
+
+    \    \"longitud\": -77.05,\r
+
+    \    \"direccionTexto\": \"Av. Túpac Amaru 4500, Carabayllo\"\r
+
+    }"
+scripts:
+  - type: beforeRequest
+    code: "// Genera un RUC válido (que empieza con 20 y tiene bien el dígito verificador)\r
+
+      function generarRuc() {\r
+
+      \    const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];\r
+
+      \    const base = \"20\" + String(Math.floor(Math.random() * 1e8)).padStart(8, \"0\");\r
+
+      \    let suma = 0;\r
+
+      \    for (let i = 0; i < 10; i++) suma += Number(base[i]) * pesos[i];\r
+
+      \    let digito = 11 - (suma % 11);\r
+
+      \    if (digito === 10) digito = 0;\r
+
+      \    if (digito === 11) digito = 1;\r
+
+      \    return base + digito;\r
+
+      }\r
+
+      \r
+
+      const sufijo = String(Date.now()).slice(-6);   // cambia en cada ejecución\r
+
+      pm.collectionVariables.set(\"nuevoRuc\", generarRuc());\r
+
+      pm.collectionVariables.set(\"nuevoUsuario\", \"prueba_\" + sufijo);\r
+
+      pm.collectionVariables.set(\"nuevoCorreo\", \"prueba\" + sufijo + \"@demo.pe\");\r
+
+      pm.collectionVariables.set(\"nuevoTelefono\", \"9\" + String(Date.now()).slice(-8));"
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"Responde sin giro\", () => {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      \    pm.expect(pm.response.text()).to.include(\"Debe seleccionar el giro del negocio\")\r
+
+      })"
+    language: text/javascript
+order: 3627

@@ -1,0 +1,18 @@
+$kind: collection
+variables:
+  nuevoRuc: ""
+  nuevoUsuario: ""
+  nuevoCorreo: ""
+  nuevoTelefono: ""
+  token: ""
+  receptorId: ""
+  requiereDeclaracion: ""
+  numeroComprobante: ""
+  reporteJson: ""
+  idReporte: ""
+auth:
+  - id: 86f23be0-4504-473b-9e86-f2507cdc5f8e
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{token}}"

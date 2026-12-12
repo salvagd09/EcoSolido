@@ -13,7 +13,7 @@ import { useNavigationShortcuts } from './hooks/useKeyboardShortcuts'
 import { useAuth } from './hooks/useAuth'
 import ProtectedRoute, { PublicRoute } from './components/ProtectedRoute'
 import Dashboard from './components/Dashboard'
-import ManejarIncidencias from './components/ManejarIncidencias'
+import ManejarReportes from './components/ManejarReportes'
 import DefaultRedirect from './components/DefaultRedirect'
 
 // Componente de diseño para el layout principal (con Header y Sidebar)
@@ -83,7 +83,7 @@ function App() {
           } />
           <Route path="/gestion" element={
             <ProtectedRoute module="gestion">
-              < ManejarIncidencias/>
+              < ManejarReportes/>
             </ProtectedRoute>
           } />
           <Route path="/dashboard" element={
