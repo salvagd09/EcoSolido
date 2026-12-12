@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import './SeguimientoReportes.css'
+import { obtenerMisReportes, obtenerMetricasReportes } from '../services/reportesApi'
 import HelpModal from './HelpModal'
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition'
 // Iconos SVG inline
@@ -32,91 +33,93 @@ const IconResueltos = () => (
 )
 
 
+// Estados del reporte (backend) -> texto, clase CSS y filtro
 const ESTADOS = {
-  PENDIENTE: 'pending',
-  EN_PROCESO: 'in-progress',
-  RESUELTO: 'resolved'
+  PENDIENTE: { etiqueta: 'Pendiente', clase: 'estado--pending' },
+  VALIDADO: { etiqueta: 'Validado', clase: 'estado--resolved' },
+  OBSERVADO: { etiqueta: 'Observado', clase: 'estado--observado' }
 }
 
-const CLASES_ESTADO = {
-  pending: 'estado--pending',
-  'in-progress': 'estado--progress',
-  resolved: 'estado--resolved'
+const TIPOS_COMPROBANTE = {
+  BOLETA: 'Boleta',
+  FACTURA: 'Factura',
+  LIQUIDACION: 'Liquidación de compra'
 }
 
-export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
-  const [filtroEstado, setFiltroEstado] = useState('todos')
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const METRICAS_VACIAS = { total: 0, pendientes: 0, validados: 0, observados: 0, kgValidados: 0, kgPendientes: 0 }
+
+const formatoKg = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+const kg = (valor) => `${formatoKg.format(Number(valor ?? 0))} kg`
+
+// "2026-12-05" -> "05-12-2026" sin pasar por Date (evita el desfase de un día por zona horaria)
+const formatearFecha = (fecha) => {
+  if (!fecha) return ''
+  const [anio, mes, dia] = fecha.slice(0, 10).split('-')
+  return `${dia}-${mes}-${anio}`
+}
+
+const porcentaje = (parte, total) => (total > 0 ? ((parte / total) * 100).toFixed(2) : '0.00')
+
+function EstadoBadge({ estado }) {
+  const info = ESTADOS[estado] ?? { etiqueta: estado, clase: '' }
+  return <span className={`incidencia-tarjeta__estado ${info.clase}`}>{info.etiqueta}</span>
+}
+
+export default function SeguimientoReportes() {
+  const [filtroEstado, setFiltroEstado] = useState('TODOS')
   const [busqueda, setBusqueda] = useState('')
-  const INCIDENCIAS_FALSAS = []
-  const [tamañoLetra, setTamañoLetra] = useState(1);
-  const [metricas, setMetricas] = useState({ total: 0, enProceso: 0, pendientes: 0, resueltos: 0 })
-  const [cargandoMetricas, setCargandoMetricas] = useState(false)
-  const [incidencias, setIncidencias] = useState(INCIDENCIAS_FALSAS)
+  const [tamañoLetra, setTamañoLetra] = useState(1)
+  const [metricas, setMetricas] = useState(METRICAS_VACIAS)
+  const [reportes, setReportes] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [showHelpModal, setShowHelpModal] = useState(false)
-  const [incidenciaDetalle, setIncidenciaDetalle] = useState(null)
+  const [reporteDetalle, setReporteDetalle] = useState(null)
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition()
+
   useEffect(() => {
-    async function obtenerMetricas() {
+    let cancelado = false
+    async function cargar() {
       try {
-        const token = localStorage.getItem('token')
-        const response = await fetch(`${API_BASE}/incidencias/metricas`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-        const data = await response.json()
-        setMetricas(data)
-      } catch (error) {
-        console.error('Error al obtener metricas:', error)
-        setMetricas({ total: 0, enProceso: 0, pendientes: 0, resueltos: 0 })
+        const [lista, resumen] = await Promise.all([obtenerMisReportes(), obtenerMetricasReportes()])
+        if (cancelado) return
+        setReportes(lista)
+        setMetricas(resumen)
+      } catch (err) {
+        if (!cancelado) setError(err.message || 'No se pudieron cargar sus reportes.')
       } finally {
-        setCargandoMetricas(false)
+        if (!cancelado) setCargando(false)
       }
     }
-    obtenerMetricas()
+    cargar()
+    return () => { cancelado = true }
   }, [])
-  useEffect(() => {
-    async function mostrarIncidencias() {
-      try {
-        const token = localStorage.getItem('token')
-        const response = await fetch(`${API_BASE}/incidencias/seguir`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-        const data2 = await response.json()
-        setIncidencias(data2)
-      } catch (error) {
-        console.error('Error al obtener incidencias', error)
-        setIncidencias(INCIDENCIAS_FALSAS)
-      }
-    }
-    mostrarIncidencias()
-  }, [])
-  const sinIncidencias = metricas.total === 0
-  const formatearFecha = (fechaString) => {
-    if (!fechaString) return '';
-    const fecha = new Date(fechaString);
-    return new Intl.DateTimeFormat('es-ES', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).format(fecha).replace(/\//g, '-');
-  };
-  const porcentajeEnProceso = metricas.total > 0 ? (metricas.enProceso / metricas.total) * 100 : 0
-  const porcentajePendientes = metricas.total > 0 ? (metricas.pendientes / metricas.total) * 100 : 0
-  const porcentajeResueltos = metricas.total > 0 ? (metricas.resueltos / metricas.total) * 100 : 0
-  const incidenciasFiltradas = incidencias.filter(incidencia => {
-    const coincideEstado = filtroEstado === 'todos' ||
-      ESTADOS[incidencia.estado] === filtroEstado
-    const fechaFormateada = formatearFecha(incidencia.fecha).toLowerCase();
-    const coincideBusqueda =
-      fechaFormateada.includes(busqueda.toLowerCase()) ||
-      incidencia.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      (incidencia.direccionTexto?.toLowerCase() ?? '').includes(busqueda.toLowerCase())
-    return coincideEstado && coincideBusqueda
-  })
+
+  const reportesFiltrados = useMemo(() => {
+    const texto = busqueda.trim().toLowerCase()
+    return reportes.filter(r => {
+      const coincideEstado = filtroEstado === 'TODOS' || r.estado === filtroEstado
+      if (!texto) return coincideEstado
+      const campos = [
+        formatearFecha(r.fechaEntrega),
+        r.tipoResiduoEtiqueta,
+        r.receptorRazonSocial,
+        r.comprobante
+      ]
+      return coincideEstado && campos.some(c => (c ?? '').toLowerCase().includes(texto))
+    })
+  }, [reportes, filtroEstado, busqueda])
+
+  const sinReportes = !cargando && !error && metricas.total === 0
+  const valor = (contenido) => (cargando ? '...' : contenido)
+
+  const FILTROS = [
+    { valor: 'TODOS', texto: 'Todos' },
+    { valor: 'PENDIENTE', texto: 'Pendientes' },
+    { valor: 'VALIDADO', texto: 'Validados' },
+    { valor: 'OBSERVADO', texto: 'Observados' }
+  ]
+
   return (
     <main className="seguimiento" style={{ '--font-scale': tamañoLetra }}>
       <div className="recomendaciones_header">
@@ -134,59 +137,56 @@ export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
           <button type="button" onClick={() => setTamañoLetra(t => Math.min(1.7, t + 0.1))}>🗚+</button>
         </div>
       </div>
+
       <div className="metricas-panel">
         <div className="metrica-card metrica-card--total">
-          <div className="metrica-card__icon">
-            <IconTotal />
-          </div>
+          <div className="metrica-card__icon"><IconTotal /></div>
           <div className="metrica-card__content">
-            <span className="metrica-card__numero">
-              {cargandoMetricas ? '...' : metricas.total}
-            </span>
-            <span className="metrica-card__label">Total Reportadas</span>
+            <span className="metrica-card__numero">{valor(metricas.total)}</span>
+            <span className="metrica-card__label">Total de reportes</span>
           </div>
         </div>
 
         <div className="metrica-card metrica-card--proceso">
-          <div className="metrica-card__icon">
-            <IconProceso />
-          </div>
+          <div className="metrica-card__icon"><IconProceso /></div>
           <div className="metrica-card__content">
             <span className="metrica-card__numero">
-              {cargandoMetricas ? '...' : `${metricas.enProceso} (${porcentajeEnProceso.toFixed(2)}%)`}
+              {valor(`${metricas.pendientes} (${porcentaje(metricas.pendientes, metricas.total)}%)`)}
             </span>
-            <span className="metrica-card__label">En Proceso</span>
-          </div>
-        </div>
-
-        <div className="metrica-card metrica-card--pendientes">
-          <div className="metrica-card__icon">
-            <IconPendientes />
-          </div>
-          <div className="metrica-card__content">
-            <span className="metrica-card__numero">
-              {cargandoMetricas ? '...' : `${metricas.pendientes} (${porcentajePendientes.toFixed(2)}%)`}
-            </span>
-            <span className="metrica-card__label">Pendientes</span>
+            <span className="metrica-card__label">Pendientes de revisión · {kg(metricas.kgPendientes)}</span>
           </div>
         </div>
 
         <div className="metrica-card metrica-card--resueltos">
-          <div className="metrica-card__icon">
-            <IconResueltos />
-          </div>
+          <div className="metrica-card__icon"><IconResueltos /></div>
           <div className="metrica-card__content">
             <span className="metrica-card__numero">
-              {cargandoMetricas ? '...' : `${metricas.resueltos ?? 0} (${porcentajeResueltos.toFixed(2)}%)`}
+              {valor(`${metricas.validados} (${porcentaje(metricas.validados, metricas.total)}%)`)}
             </span>
-            <span className="metrica-card__label">Resueltos</span>
+            <span className="metrica-card__label">Validados · {kg(metricas.kgValidados)} valorizados</span>
+          </div>
+        </div>
+
+        <div className="metrica-card metrica-card--pendientes">
+          <div className="metrica-card__icon"><IconPendientes /></div>
+          <div className="metrica-card__content">
+            <span className="metrica-card__numero">
+              {valor(`${metricas.observados} (${porcentaje(metricas.observados, metricas.total)}%)`)}
+            </span>
+            <span className="metrica-card__label">Observados</span>
           </div>
         </div>
       </div>
 
-      {!cargandoMetricas && sinIncidencias && (
+      {error && (
         <div className="sin-incidencias-mensaje">
-          <p>¡Empieza a reportar tus entregas de residuo y mide tu impacto!</p>
+          <p>{error}</p>
+        </div>
+      )}
+
+      {sinReportes && (
+        <div className="sin-incidencias-mensaje">
+          <p>¡Empieza a reportar tus entregas de residuos y mide tu impacto!</p>
         </div>
       )}
 
@@ -194,7 +194,7 @@ export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
         <div className="seguimiento__search">
           <input
             type="text"
-            placeholder="Buscar por fecha, titulo o ubicacion..."
+            placeholder="Buscar por fecha, residuo, receptor o comprobante..."
             value={listening ? transcript : busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             className="seguimiento__search-input"
@@ -206,14 +206,13 @@ export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
                 className={`registrar__btn3--voz ${listening ? 'registrar__btn3--voz--activo' : ''}`}
                 onClick={() => {
                   if (listening) {
-                    SpeechRecognition.stopListening();
+                    SpeechRecognition.stopListening()
                     if (transcript) {
-                      const busquedaLimpia = transcript.trim().replace(/\.+$/, '');
-                      setBusqueda(busquedaLimpia);
+                      setBusqueda(transcript.trim().replace(/\.+$/, ''))
                     }
                   } else {
-                    resetTranscript();
-                    SpeechRecognition.startListening({ language: 'es-PE', continuous: true });
+                    resetTranscript()
+                    SpeechRecognition.startListening({ language: 'es-PE', continuous: true })
                   }
                 }}
               >
@@ -224,61 +223,59 @@ export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
         </div>
 
         <div className="seguimiento__filtros">
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'todos' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('todos')}
-          >
-            Todos
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'pending' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('pending')}
-          >
-            Pendientes
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'in-progress' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('in-progress')}
-          >
-            En Proceso
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'resolved' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('resolved')}
-          >
-            Resueltos
-          </button>
+          {FILTROS.map(f => (
+            <button
+              key={f.valor}
+              type="button"
+              className={`seguimiento__filtro-btn ${filtroEstado === f.valor ? 'seguimiento__filtro-btn--active' : ''}`}
+              onClick={() => setFiltroEstado(f.valor)}
+            >
+              {f.texto}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="seguimiento__lista">
-        {incidenciasFiltradas.length === 0 ? (
+        {cargando ? (
+          <div className="seguimiento__vacio"><p>Cargando reportes...</p></div>
+        ) : reportesFiltrados.length === 0 ? (
           <div className="seguimiento__vacio">
-            <p>No se encontraron incidencias que coincidan con los filtros.</p>
+            <p>No se encontraron reportes que coincidan con los filtros.</p>
           </div>
         ) : (
           <div className="seguimiento__tarjetas">
-            {incidenciasFiltradas.map(incidencia => (
-              <div key={incidencia.idIncidencia} className="incidencia-tarjeta">
+            {reportesFiltrados.map(reporte => (
+              <div key={reporte.idReporte} className="incidencia-tarjeta">
                 <div className="incidencia-tarjeta__header">
-                  <h3 className="incidencia-tarjeta__titulo">{incidencia.titulo}</h3>
-                  <span className={`incidencia-tarjeta__estado estado--${CLASES_ESTADO[ESTADOS[incidencia.estado]]}`}>
-                    {incidencia.estado}
-                  </span>
+                  <h3 className="incidencia-tarjeta__titulo">
+                    {reporte.tipoResiduoEtiqueta} · {kg(reporte.pesoKg)}
+                  </h3>
+                  <EstadoBadge estado={reporte.estado} />
                 </div>
-                <p className="incidencia-tarjeta__fecha">Fecha: {formatearFecha(incidencia.fecha)} </p>
-                <p className="incidencia-tarjeta__descripcion">{incidencia.descripcion}</p>
-                {incidencia.urlsImagenes && incidencia.urlsImagenes.length > 0 && (
+                <p className="incidencia-tarjeta__fecha">Entregado el {formatearFecha(reporte.fechaEntrega)}</p>
+                <p className="incidencia-tarjeta__descripcion">
+                  <strong>Receptor:</strong> {reporte.receptorRazonSocial}
+                </p>
+                <p className="incidencia-tarjeta__ubicacion">
+                  {TIPOS_COMPROBANTE[reporte.tipoComprobante] ?? reporte.tipoComprobante} {reporte.comprobante}
+                </p>
+                {reporte.estado === 'OBSERVADO' && reporte.motivoObservacion && (
+                  <p className="reporte-tarjeta__motivo">
+                    <strong>Motivo:</strong> {reporte.motivoObservacion}
+                  </p>
+                )}
+                {reporte.urlsFotos?.length > 0 && (
                   <img
-                    src={incidencia.urlsImagenes[0]}
-                    alt={incidencia.titulo}
+                    src={reporte.urlsFotos[0]}
+                    alt={`Comprobante ${reporte.comprobante}`}
                     className="incidencia-tarjeta__imagen"
                   />
                 )}
                 <button
                   type="button"
                   className="incidencia-tarjeta__btn-detalle"
-                  onClick={() => setIncidenciaDetalle(incidencia)}
+                  onClick={() => setReporteDetalle(reporte)}
                 >
                   Ver más detalles
                 </button>
@@ -287,34 +284,40 @@ export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
           </div>
         )}
       </div>
-      {showHelpModal && <HelpModal onClose={() => setShowHelpModal(false)} fontScale={tamañoLetra} />}
-      {incidenciaDetalle && (
-        <div className="detalle-modal-overlay" onClick={() => setIncidenciaDetalle(null)}>
-          <div className="detalle-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="detalle-modal__cerrar"
-              onClick={() => setIncidenciaDetalle(null)}
-            >
-              ×
-            </button>
-            <h3 className="detalle-modal__titulo">{incidenciaDetalle.titulo}</h3>
-            <span className={`incidencia-tarjeta__estado estado--${CLASES_ESTADO[ESTADOS[incidenciaDetalle.estado]]}`}>
-              {incidenciaDetalle.estado}
-            </span>
-            <p><strong>Fecha:</strong> {formatearFecha(incidenciaDetalle.fecha)}</p>
-            <p><strong>Descripción:</strong> {incidenciaDetalle.descripcion}</p>
-            <p><strong>Ubicación:</strong> {incidenciaDetalle.direccionTexto ?? 'No se sabe'}</p>
 
-            {/* Todas las imágenes */}
-            {incidenciaDetalle.urlsImagenes && incidenciaDetalle.urlsImagenes.length > 0 && (
+      {showHelpModal && <HelpModal onClose={() => setShowHelpModal(false)} fontScale={tamañoLetra} />}
+
+      {reporteDetalle && (
+        <div className="detalle-modal-overlay" onClick={() => setReporteDetalle(null)}>
+          <div className="detalle-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="detalle-modal__cerrar" onClick={() => setReporteDetalle(null)}>×</button>
+            <h3 className="detalle-modal__titulo">
+              {reporteDetalle.tipoResiduoEtiqueta} · {kg(reporteDetalle.pesoKg)}
+            </h3>
+            <EstadoBadge estado={reporteDetalle.estado} />
+            {reporteDetalle.estado === 'OBSERVADO' && (
+              <p><strong>Motivo de la observación:</strong> {reporteDetalle.motivoObservacion || 'Sin detalle'}</p>
+            )}
+            <p><strong>Fecha de entrega:</strong> {formatearFecha(reporteDetalle.fechaEntrega)}</p>
+            <p><strong>Receptor:</strong> {reporteDetalle.receptorRazonSocial}</p>
+            <p>
+              <strong>Comprobante:</strong>{' '}
+              {TIPOS_COMPROBANTE[reporteDetalle.tipoComprobante] ?? reporteDetalle.tipoComprobante} {reporteDetalle.comprobante}
+            </p>
+            {reporteDetalle.declaraNoProceso && (
+              <p><strong>Declaración:</strong> El residuo no proviene del proceso productivo.</p>
+            )}
+            {reporteDetalle.observaciones && (
+              <p><strong>Observaciones:</strong> {reporteDetalle.observaciones}</p>
+            )}
+            <p><strong>Registrado el:</strong> {formatearFecha(reporteDetalle.fechaRegistro)}</p>
+
+            {reporteDetalle.urlsFotos?.length > 0 && (
               <div className="detalle-modal__imagenes">
-                {incidenciaDetalle.urlsImagenes.map((url, index) => (
-                  <img
-                    key={index}
-                    src={url}
-                    alt={`Foto ${index + 1}`}
-                    className="detalle-modal__imagen"
-                  />
+                {reporteDetalle.urlsFotos.map((url, index) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer">
+                    <img src={url} alt={`Foto ${index + 1} del comprobante`} className="detalle-modal__imagen" />
+                  </a>
                 ))}
               </div>
             )}

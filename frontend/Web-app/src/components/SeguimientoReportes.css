@@ -349,6 +349,20 @@
   color: #2E7D32;
 }
 
+.estado--observado {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.reporte-tarjeta__motivo {
+  font-size: calc(0.85rem*var(--font-scale,1));
+  color: #C62828;
+  background: #FFEBEE;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .seguimiento {

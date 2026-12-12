@@ -3,6 +3,7 @@ package com.DisenoProductos.EcoSolido.Services;
 import com.DisenoProductos.EcoSolido.Integrations.CloudinaryIntegration;
 import com.DisenoProductos.EcoSolido.Integrations.ValidadorRUC;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ComprobanteDTO;
+import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasReportesDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.PerfilEmpresaDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReceptorResponseDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +71,33 @@ public class ReporteValorizacionService {
                 usuario.getRazonSocial(),
                 usuario.getGiro() == null ? null : usuario.getGiro().name(),
                 usuario.getGiro() != null && usuario.getGiro().requiereDeclaracion());
+    }
+
+    /** Reportes de la empresa con sesión iniciada, del más reciente al más antiguo. */
+    @Transactional(readOnly = true)
+    public List<ReporteResponseDTO> listarMisReportes(String nombreUsuario) {
+        return reporteRepository.findByEmpresa_NombreUsuarioOrderByFechaRegistroDescIdReporteDesc(nombreUsuario).stream()
+                .map(ReporteResponseDTO::desde)
+                .toList();
+    }
+
+    /** Cantidad de reportes por estado y kg acumulados de la empresa con sesión iniciada. */
+    @Transactional(readOnly = true)
+    public MetricasReportesDTO obtenerMetricas(String nombreUsuario) {
+        long pendientes = 0, validados = 0, observados = 0;
+        BigDecimal kgValidados = BigDecimal.ZERO, kgPendientes = BigDecimal.ZERO;
+        for (Object[] fila : reporteRepository.resumirPorEstado(nombreUsuario)) {
+            ReporteEstados estado = (ReporteEstados) fila[0];
+            long cantidad = ((Number) fila[1]).longValue();
+            BigDecimal kg = new BigDecimal(fila[2].toString());
+            switch (estado) {
+                case PENDIENTE -> { pendientes = cantidad; kgPendientes = kg; }
+                case VALIDADO -> { validados = cantidad; kgValidados = kg; }
+                case OBSERVADO -> observados = cantidad;
+            }
+        }
+        return new MetricasReportesDTO(pendientes + validados + observados,
+                pendientes, validados, observados, kgValidados, kgPendientes);
     }
 
     @Transactional

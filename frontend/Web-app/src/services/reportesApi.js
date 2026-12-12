@@ -92,6 +92,28 @@ export async function obtenerReceptores() {
   return JSON.parse(cuerpo);
 }
 
+async function obtenerJson(ruta) {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE}${ruta}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const cuerpo = await response.text();
+  if (!response.ok) {
+    throw new Error(extraerMensajeError(cuerpo, response.status));
+  }
+  return JSON.parse(cuerpo);
+}
+
+/** Reportes de la empresa con sesión iniciada, del más reciente al más antiguo. */
+export function obtenerMisReportes() {
+  return obtenerJson("/reportes/mis-reportes");
+}
+
+/** { total, pendientes, validados, observados, kgValidados, kgPendientes } */
+export function obtenerMetricasReportes() {
+  return obtenerJson("/reportes/metricas");
+}
+
 export async function registrarReporte(datos, urlsFotos, archivos) {
   const formData = new FormData();
   formData.append(

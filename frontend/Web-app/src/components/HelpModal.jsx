@@ -26,7 +26,7 @@ const FAQS = [
     },
     {
         pregunta: "¿Qué pasa después de enviar?",
-        respuesta: "Tu incidencia queda registrada y puedes hacer seguimiento desde la sección 'Seguimiento de Incidencias'."
+        respuesta: "Tu reporte queda como Pendiente y puedes ver si fue Validado u Observado en la sección 'Seguimiento de Reportes'."
     },
     {
         pregunta: "¿Puedo registrar sin fotos?",
@@ -45,8 +45,8 @@ const FAQS = [
     {   pregunta: "¿Cómo funciona el botón de dictar descripción?",
         respuesta:"Funciona de manera similar al botón de grabación de voz de WhatsApp. Mantén presionado el botón mientras dictas la descripción de la incidencia y tu voz se convertirá automáticamente en texto, permitiéndote registrar el reporte de forma más rápida."
     },
-    {   pregunta: "¿Cómo funciona lo uso en Seguimiento de incidencias?",
-        respuesta:"Haz click en el botón que tiene un micrófono 🎤.Luego menciona el título de la incidencia que quieras decir y presiona ese botón que ahora tiene el símbolo de ⏹ cuando ya hayas dicho todo el título. El botón solo funciona con títulos"
+    {   pregunta: "¿Cómo funciona la búsqueda por voz en Seguimiento de Reportes?",
+        respuesta:"Haz click en el botón que tiene un micrófono 🎤.Luego di el tipo de residuo, el receptor o el número de comprobante que buscas y presiona el botón que ahora tiene el símbolo ⏹ cuando termines."
     }
 ]
 
