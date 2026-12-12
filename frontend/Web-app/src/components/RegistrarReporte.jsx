@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
-import { obtenerReceptores, registrarReporte } from '../services/reportesApi'
+import { obtenerPerfilEmpresa, obtenerReceptores, registrarReporte } from '../services/reportesApi'
 import { useAuth } from '../hooks/useAuth'
 import { IconNube } from './icons'
 import './RegistrarReporte.css'
@@ -70,8 +70,10 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
   const [tamañoLetra, setTamañoLetra] = useState(1)
 
   const { user } = useAuth()
-  // El login debe guardar el giro (en user o en localStorage)
-  const giro = user?.giro ?? localStorage.getItem('giro')
+  // El backend es la fuente de verdad del giro; lo guardado al iniciar sesión
+  // solo se usa mientras llega la respuesta (puede estar desactualizado)
+  const [giroServidor, setGiroServidor] = useState(undefined)
+  const giro = giroServidor !== undefined ? giroServidor : (user?.giro ?? localStorage.getItem('giro'))
   const esManufactura = giro === 'MANUFACTURA'
 
   const tieneFotos = fotos.length > 0
@@ -83,6 +85,14 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
     obtenerReceptores()
       .then(lista => { if (activo) setReceptores(lista) })
       .catch(err => { if (activo) setErrorReceptores(err.message || 'No se pudo cargar la lista de receptores.') })
+    obtenerPerfilEmpresa()
+      .then(perfil => {
+        if (!activo) return
+        setGiroServidor(perfil.giro)
+        if (perfil.giro) localStorage.setItem('giro', perfil.giro)
+        else localStorage.removeItem('giro')
+      })
+      .catch(() => { /* si falla, se usa el giro guardado al iniciar sesión */ })
     return () => { activo = false }
   }, [])
 

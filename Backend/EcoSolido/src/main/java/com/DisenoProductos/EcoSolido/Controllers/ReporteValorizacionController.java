@@ -27,6 +27,12 @@ public class ReporteValorizacionController {
         return ResponseEntity.ok(reporteService.listarReceptoresActivos());
     }
 
+    /** Giro de la empresa con sesión iniciada (y si debe aceptar la declaración de manufactura). */
+    @GetMapping("/perfil-empresa")
+    public ResponseEntity<?> perfilEmpresa(Authentication authentication) {
+        return ResponseEntity.ok(reporteService.obtenerPerfilEmpresa(authentication.getName()));
+    }
+
     /**
      * Registra una entrega. Multipart con:
      * - "reporte": JSON con los datos (ReporteRequestDTO)

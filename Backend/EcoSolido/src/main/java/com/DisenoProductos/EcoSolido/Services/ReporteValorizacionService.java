@@ -3,6 +3,7 @@ package com.DisenoProductos.EcoSolido.Services;
 import com.DisenoProductos.EcoSolido.Integrations.CloudinaryIntegration;
 import com.DisenoProductos.EcoSolido.Integrations.ValidadorRUC;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ComprobanteDTO;
+import com.DisenoProductos.EcoSolido.Models.DTOs.PerfilEmpresaDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReceptorResponseDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
@@ -57,6 +58,17 @@ public class ReporteValorizacionService {
         return receptorRepository.findByActivoTrueOrderByRazonSocialAsc().stream()
                 .map(ReceptorResponseDTO::desde)
                 .toList();
+    }
+
+    /** Giro actual según la base de datos: el formulario lo usa para mostrar la declaración. */
+    @Transactional(readOnly = true)
+    public PerfilEmpresaDTO obtenerPerfilEmpresa(String nombreUsuario) {
+        UsuarioEntity usuario = usuarioRepository.findByNombreUsuario(nombreUsuario)
+                .orElseThrow(() -> new ReporteInvalidoException("Usuario no encontrado"));
+        return new PerfilEmpresaDTO(
+                usuario.getRazonSocial(),
+                usuario.getGiro() == null ? null : usuario.getGiro().name(),
+                usuario.getGiro() != null && usuario.getGiro().requiereDeclaracion());
     }
 
     @Transactional
