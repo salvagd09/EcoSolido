@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import './SeguimientoIncidencias.css'
+import './SeguimientoReportes.css'
 import ChangeStateConfirmModal from './ChangeStateConfirmModal'
 
 
