@@ -113,8 +113,7 @@ function RegistrarConLayout() {
 }
 
 function SeguimientoConLayout() {
-const { reportes } = useOutletContext();
-return <SeguimientoReportes incidencias={reportes}/>
+  return <SeguimientoReportes />
 }
 
 export default App;

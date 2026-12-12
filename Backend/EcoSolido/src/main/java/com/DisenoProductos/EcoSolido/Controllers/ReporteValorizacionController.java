@@ -1,5 +1,6 @@
 package com.DisenoProductos.EcoSolido.Controllers;
 
+import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasReportesDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
 import com.DisenoProductos.EcoSolido.Services.ReporteValorizacionService;
@@ -31,6 +32,18 @@ public class ReporteValorizacionController {
     @GetMapping("/perfil-empresa")
     public ResponseEntity<?> perfilEmpresa(Authentication authentication) {
         return ResponseEntity.ok(reporteService.obtenerPerfilEmpresa(authentication.getName()));
+    }
+
+    /** Reportes de la empresa con sesión iniciada (pantalla "Seguimiento de Reportes"). */
+    @GetMapping("/mis-reportes")
+    public ResponseEntity<List<ReporteResponseDTO>> misReportes(Authentication authentication) {
+        return ResponseEntity.ok(reporteService.listarMisReportes(authentication.getName()));
+    }
+
+    /** Totales por estado y kg acumulados de la empresa con sesión iniciada. */
+    @GetMapping("/metricas")
+    public ResponseEntity<MetricasReportesDTO> metricas(Authentication authentication) {
+        return ResponseEntity.ok(reporteService.obtenerMetricas(authentication.getName()));
     }
 
     /**
