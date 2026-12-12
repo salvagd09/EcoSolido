@@ -16,6 +16,12 @@
 
 USE EcoSolido;
 
+-- MySQL Workbench trae activado el "safe update mode", que bloquea los UPDATE
+-- sin clave primaria en el WHERE (Error 1175). Se desactiva solo durante
+-- este script y al final se restaura el valor que tenía.
+SET @eco_safe_updates = @@SQL_SAFE_UPDATES;
+SET SQL_SAFE_UPDATES = 0;
+
 DROP PROCEDURE IF EXISTS eco_ajustar_usuario;
 
 DELIMITER $$
@@ -120,6 +126,8 @@ DELIMITER ;
 
 CALL eco_ajustar_usuario();
 DROP PROCEDURE eco_ajustar_usuario;
+
+SET SQL_SAFE_UPDATES = @eco_safe_updates;
 
 -- Revisión: empresas a las que les falta giro o ubicación (registradas antes del cambio).
 -- No bloquea nada, pero esas empresas no podrán registrar reportes hasta tener giro.
