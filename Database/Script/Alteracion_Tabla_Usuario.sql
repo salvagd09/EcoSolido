@@ -34,3 +34,5 @@ SELECT ruc, COUNT(*) FROM usuario
 WHERE ruc IS NOT NULL
 GROUP BY ruc HAVING COUNT(*) > 1;
 ALTER TABLE usuario ADD CONSTRAINT uq_usuario_ruc UNIQUE (ruc);
+SELECT nombre_usuario, rol, giro FROM usuario WHERE nombre_usuario IN ('muebles_demo','colegio_demo');
+SHOW COLUMNS FROM usuario LIKE 'rol';

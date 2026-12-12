@@ -5,7 +5,7 @@ import Sidebar from './components/Sidebar'
 import Login from './components/Login'
 import RegistrarReportes from './components/RegistrarReporte'
 import SeguimientoIncidencias from './components/SeguimientoIncidencias'
-import RecompensasCiudadano from './components/RecompensasCiudadano'
+import RecompensasEmpresa from './components/RecompensasEmpresa'
 import './App.css'
 import Registrarse from './components/Registrarse'
 import RestablecerContra from './components/RestablecerContraseña'
@@ -93,7 +93,7 @@ function App() {
           } />
           <Route path="/recompensas" element={
             <ProtectedRoute module="insignias">
-              <RecompensasCiudadano />
+              <RecompensasEmpresa />
             </ProtectedRoute>
           } />
         <Route index element={<DefaultRedirect />} />

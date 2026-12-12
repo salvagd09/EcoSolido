@@ -5,7 +5,7 @@ import segundaInsignia from '../assets/SEGUNDA INSIGNIA.png'
 import tercerInsignia from '../assets/TERCER INSIGNIA.png'
 import cuartaInsignia from '../assets/CUARTA INSIGNIA.png'
 import quintaInsignia from '../assets/QUINTA INSIGNIA.png'
-import './RecompensasCiudadano.css'
+import './RecompensasEmpresa.css'
 import BarraProgreso from './BarraProgreso'
 import HelpModal from './HelpModal'
 
@@ -64,7 +64,7 @@ const MOCK_INSIGNIAS = [
     fechaDesbloqueo: null
   }
 ]
-export default function RecompensasCiudadano() {
+export default function RecompensasEmpresa() {
   const [insignias, setInsignias] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
