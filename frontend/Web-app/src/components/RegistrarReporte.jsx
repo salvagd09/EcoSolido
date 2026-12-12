@@ -1,5 +1,5 @@
-import { useRef, useState, lazy, Suspense } from 'react'
-import { registrarReporte } from '../services/reportesApi'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { obtenerReceptores, registrarReporte } from '../services/reportesApi'
 import { useAuth } from '../hooks/useAuth'
 import { IconNube } from './icons'
 import './RegistrarReporte.css'
@@ -26,12 +26,6 @@ const TIPOS_COMPROBANTE = [
   { valor: 'BOLETA', etiqueta: 'Boleta' },
   { valor: 'FACTURA', etiqueta: 'Factura' },
   { valor: 'LIQUIDACION', etiqueta: 'Liquidación de compra' },
-]
-
-// Temporal, hasta tener GET /receptores en el backend
-const RECEPTORES_PRUEBA = [
-  { id: 1, razonSocial: 'ASOCIACION DE RECICLADORES DEMO CARABAYLLO' },
-  { id: 2, razonSocial: 'EO-RS DEMO NORTE S.A.C.' },
 ]
 
 // Fecha local en formato AAAA-MM-DD (toISOString usaría UTC)
@@ -67,6 +61,9 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
   const [camposError, setCamposError] = useState(SIN_ERRORES)
   const [enviando, setEnviando] = useState(false)
   const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [mensajeExito, setMensajeExito] = useState('')
+  const [receptores, setReceptores] = useState([])
+  const [errorReceptores, setErrorReceptores] = useState('')
   const [showWarningModal, setShowWarningModal] = useState(false)
   const [warningMessage, setWarningMessage] = useState('')
   const [showHelpModal, setShowHelpModal] = useState(false)
@@ -79,6 +76,15 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
 
   const tieneFotos = fotos.length > 0
   const modalAbierto = showSuccessModal || showWarningModal
+
+  // Receptores autorizados (asociaciones de recicladores y EO-RS con convenio)
+  useEffect(() => {
+    let activo = true
+    obtenerReceptores()
+      .then(lista => { if (activo) setReceptores(lista) })
+      .catch(err => { if (activo) setErrorReceptores(err.message || 'No se pudo cargar la lista de receptores.') })
+    return () => { activo = false }
+  }, [])
 
   function avisar(mensaje, campo) {
     if (campo) setCamposError(prev => ({ ...prev, [campo]: true }))
@@ -185,6 +191,11 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
       const fotosComprimidas = await Promise.all(fotos.map(f => comprimirImagen(f.file)))
       const reporteCreado = await registrarReporte(datos, [], fotosComprimidas)
       if (onReporteRegistrado) onReporteRegistrado(reporteCreado)
+      setMensajeExito(
+        `Su entrega de ${reporteCreado.pesoKg} kg de ${reporteCreado.tipoResiduoEtiqueta} ` +
+        `(comprobante ${reporteCreado.comprobante}) fue registrada y quedó como Pendiente ` +
+        'hasta que la municipalidad la valide.'
+      )
       setShowSuccessModal(true)
     } catch (err) {
       // Sin modo offline: un reporte sin backend no sirve como evidencia
@@ -336,10 +347,15 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
                 value={receptorId}
                 onChange={e => { setReceptorId(e.target.value); limpiarError('receptor') }}
               >
-                <option value="" disabled>Seleccione el receptor</option>
-                {RECEPTORES_PRUEBA.map(r => <option key={r.id} value={r.id}>{r.razonSocial}</option>)}
+                <option value="" disabled>
+                  {receptores.length === 0 && !errorReceptores ? 'Cargando receptores...' : 'Seleccione el receptor'}
+                </option>
+                {receptores.map(r => <option key={r.id} value={r.id}>{r.razonSocial}</option>)}
               </select>
             </div>
+            {errorReceptores && (
+              <span className="registrar__ia-tecnico" role="alert">{errorReceptores}</span>
+            )}
           </div>
 
           <div className="registrar__field">
@@ -413,7 +429,7 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
 
         {showSuccessModal && (
           <Suspense fallback={<div>Cargando...</div>}>
-            <SuccessModal onClose={handleCloseSuccessModal} />
+            <SuccessModal onClose={handleCloseSuccessModal} mensaje={mensajeExito} />
           </Suspense>
         )}
         {showWarningModal && (

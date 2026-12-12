@@ -39,6 +39,25 @@ public class GlobalExceptionHandler {
                 ));
     }
     
+    @ExceptionHandler(com.DisenoProductos.EcoSolido.Services.ReporteInvalidoException.class)
+    public ResponseEntity<?> handleReporteInvalido(com.DisenoProductos.EcoSolido.Services.ReporteInvalidoException ex) {
+        return ResponseEntity.badRequest()
+                .body(Map.of(
+                    "error", "Datos inválidos",
+                    "message", ex.getMessage()
+                ));
+    }
+
+    // JSON mal formado o valor que no existe en un enum (ej.: tipoResiduo = "ASERRIN")
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleJsonInvalido(org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest()
+                .body(Map.of(
+                    "error", "Datos inválidos",
+                    "message", "Alguno de los datos enviados no es válido. Revise el formulario."
+                ));
+    }
+
     @ExceptionHandler(com.DisenoProductos.EcoSolido.Services.DuplicateIncidentException.class)
     public ResponseEntity<?> handleDuplicateIncidentError(com.DisenoProductos.EcoSolido.Services.DuplicateIncidentException ex) {
         return ResponseEntity.status(409)

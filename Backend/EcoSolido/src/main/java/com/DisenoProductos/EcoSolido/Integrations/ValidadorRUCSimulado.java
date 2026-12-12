@@ -64,8 +64,8 @@ public class ValidadorRUCSimulado implements ValidadorRUC {
         if (validarFormato(rucEmisor) != null) {
             return new ComprobanteDTO(false, "RUC del emisor inválido");
         }
-        if (serie == null || !serie.toUpperCase().matches("^[FB][A-Z0-9]{3}$")) {
-            return new ComprobanteDTO(false, "Serie inválida (ej.: F001 para factura, B001 para boleta)");
+        if (serie == null || !serie.toUpperCase().matches("^[FBE][A-Z0-9]{3}$")) {
+            return new ComprobanteDTO(false, "Serie inválida (ej.: F001 para factura, B001 para boleta, E001 para liquidación)");
         }
         if (numero == null || !numero.matches("^\\d{1,8}$")) {
             return new ComprobanteDTO(false, "Número inválido (hasta 8 dígitos)");
