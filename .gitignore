@@ -1,1 +1,3 @@
 *.sql
+# Los scripts de estructura sí se versionan (los respaldos con datos no)
+!Database/Script/*.sql
