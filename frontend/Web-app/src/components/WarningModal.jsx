@@ -16,7 +16,7 @@ export default function WarningModal({ onClose, message, title, hidePrefix }) {
         <p className="warning-modal__message">
           {!hidePrefix && (
             <>
-              Su incidencia no se ha podido registrar.<br />
+              Su reporte no se ha podido registrar.<br />
             </>
           )}
           {message || 'No ha colocado foto alguna.'}

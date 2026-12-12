@@ -1,7 +1,7 @@
 import { IconCerrar } from './icons'
 import './SuccessModal.css'
 
-export default function SuccessModal({ onClose, puntosGanados = 0, nuevasInsignias = [] }) {
+export default function SuccessModal({ onClose, mensaje, puntosGanados = 0, nuevasInsignias = [] }) {
   return (
     <div className="modal-overlay" role="presentation" onClick={onClose}>
       <div
@@ -23,8 +23,7 @@ export default function SuccessModal({ onClose, puntosGanados = 0, nuevasInsigni
           Felicidades
         </h2>
         <p className="modal__message">
-          Su incidencia ha sido registrada exitosamente y ha sido establecida como
-          Pendiente en el panel de 'Seguimiento de Incidencias'.
+          {mensaje || "Su reporte ha sido registrado exitosamente y quedó como Pendiente hasta que la municipalidad lo valide."}
         </p>
         {puntosGanados > 0 && (
           <p className="modal__points">

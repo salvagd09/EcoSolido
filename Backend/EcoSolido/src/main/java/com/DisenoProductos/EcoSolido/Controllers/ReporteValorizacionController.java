@@ -1,0 +1,44 @@
+package com.DisenoProductos.EcoSolido.Controllers;
+
+import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
+import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
+import com.DisenoProductos.EcoSolido.Services.ReporteValorizacionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/reportes")
+public class ReporteValorizacionController {
+    private final ReporteValorizacionService reporteService;
+
+    public ReporteValorizacionController(ReporteValorizacionService reporteService) {
+        this.reporteService = reporteService;
+    }
+
+    /** Receptores autorizados para el selector del formulario. */
+    @GetMapping("/receptores")
+    public ResponseEntity<?> listarReceptores() {
+        return ResponseEntity.ok(reporteService.listarReceptoresActivos());
+    }
+
+    /**
+     * Registra una entrega. Multipart con:
+     * - "reporte": JSON con los datos (ReporteRequestDTO)
+     * - "fotos": archivos del comprobante, o "urlsFotos": URLs ya subidas a Cloudinary
+     */
+    @PostMapping("/registrar")
+    public ResponseEntity<ReporteResponseDTO> registrar(
+            @RequestPart("reporte") @Valid ReporteRequestDTO reporte,
+            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
+            @RequestParam(value = "urlsFotos", required = false) List<String> urlsFotos,
+            Authentication authentication) {
+        ReporteResponseDTO creado = reporteService.registrar(reporte, fotos, urlsFotos, authentication.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+}
