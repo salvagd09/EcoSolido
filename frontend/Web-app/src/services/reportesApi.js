@@ -68,6 +68,18 @@ export async function leerComprobanteConIA(urlsFotos) {
   }
 }
 
+export async function obtenerPerfilEmpresa() {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE}/reportes/perfil-empresa`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const cuerpo = await response.text();
+  if (!response.ok) {
+    throw new Error(extraerMensajeError(cuerpo, response.status));
+  }
+  return JSON.parse(cuerpo);
+}
+
 export async function obtenerReceptores() {
   const token = localStorage.getItem("token");
   const response = await fetch(`${API_BASE}/reportes/receptores`, {
