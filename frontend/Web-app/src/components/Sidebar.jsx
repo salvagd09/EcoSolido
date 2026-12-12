@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 const MENU_ITEMS = [
   { 
     id: 'registro', 
-    label: 'Registro de Incidencias', 
+    label: 'Registro de Reportes', 
     icon: IconRegistro, 
     path: '/registro',
     enabled: true,
@@ -15,7 +15,7 @@ const MENU_ITEMS = [
   },
   { 
     id: 'seguimiento', 
-    label: 'Seguimiento de Incidencias', 
+    label: 'Seguimiento de Reportes', 
     icon: IconSeguimiento, 
     path: '/seguimiento',
     enabled:true,

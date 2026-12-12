@@ -4,7 +4,7 @@ import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Login from './components/Login'
 import RegistrarReportes from './components/RegistrarReporte'
-import SeguimientoIncidencias from './components/SeguimientoIncidencias'
+import SeguimientoReportes from './components/SeguimientoReportes'
 import RecompensasEmpresa from './components/RecompensasEmpresa'
 import './App.css'
 import Registrarse from './components/Registrarse'
@@ -114,7 +114,7 @@ function RegistrarConLayout() {
 
 function SeguimientoConLayout() {
 const { reportes } = useOutletContext();
-return <SeguimientoIncidencias incidencias={reportes}/>
+return <SeguimientoReportes incidencias={reportes}/>
 }
 
 export default App;

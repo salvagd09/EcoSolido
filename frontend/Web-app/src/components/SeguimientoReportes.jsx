@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import './SeguimientoIncidencias.css'
+import './SeguimientoReportes.css'
 import HelpModal from './HelpModal'
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition'
 // Iconos SVG inline
@@ -44,7 +44,7 @@ const CLASES_ESTADO = {
   resolved: 'estado--resolved'
 }
 
-export default function SeguimientoIncidencias({ incidencias: propsIncidencias }) {
+export default function SeguimientoReportes({ incidencias: propsIncidencias }) {
   const [filtroEstado, setFiltroEstado] = useState('todos')
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
   const [busqueda, setBusqueda] = useState('')
@@ -120,7 +120,7 @@ export default function SeguimientoIncidencias({ incidencias: propsIncidencias }
   return (
     <main className="seguimiento" style={{ '--font-scale': tamañoLetra }}>
       <div className="recomendaciones_header">
-        <h2 className="seguimiento__title">Seguimiento de Incidencias</h2>
+        <h2 className="seguimiento__title">Seguimiento de Reportes</h2>
         <button
           type="button"
           className="registrar__help2-btn"
@@ -186,7 +186,7 @@ export default function SeguimientoIncidencias({ incidencias: propsIncidencias }
 
       {!cargandoMetricas && sinIncidencias && (
         <div className="sin-incidencias-mensaje">
-          <p>¡Empieza a reportar incidencias y mide tu impacto!</p>
+          <p>¡Empieza a reportar tus entregas de residuo y mide tu impacto!</p>
         </div>
       )}
 
