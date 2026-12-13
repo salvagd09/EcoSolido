@@ -69,6 +69,10 @@ public class ReporteValorizacionEntity {
     @Column(name = "motivo_observacion", length = 300)
     private String motivoObservacion;
 
+    /** Puntos que recibió la empresa cuando el ADMIN validó el reporte (null mientras no esté VALIDADO). */
+    @Column(name = "puntos_otorgados")
+    private Integer puntosOtorgados;
+
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro = LocalDateTime.now();
 
@@ -106,6 +110,8 @@ public class ReporteValorizacionEntity {
     public void setEstado(ReporteEstados estado) { this.estado = estado; }
     public String getMotivoObservacion() { return motivoObservacion; }
     public void setMotivoObservacion(String motivoObservacion) { this.motivoObservacion = motivoObservacion; }
+    public Integer getPuntosOtorgados() { return puntosOtorgados; }
+    public void setPuntosOtorgados(Integer puntosOtorgados) { this.puntosOtorgados = puntosOtorgados; }
     public LocalDateTime getFechaRegistro() { return fechaRegistro; }
     public void setFechaRegistro(LocalDateTime fechaRegistro) { this.fechaRegistro = fechaRegistro; }
     public List<ReporteFotoEntity> getFotos() { return fotos; }

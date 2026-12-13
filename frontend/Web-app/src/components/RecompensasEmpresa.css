@@ -193,3 +193,70 @@
     grid-template-columns: 1fr;
   }
 }
+/* Medalla de cada insignia (el color sube con el nivel) */
+.medalla {
+  --medalla-color: #8D6E63;
+  align-self: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, color-mix(in srgb, var(--medalla-color) 25%, #fff) 60%);
+  border: 6px solid var(--medalla-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--medalla-color) 30%, transparent), var(--shadow-sm);
+}
+.medalla--nivel1 { --medalla-color: #8BC34A; }
+.medalla--nivel2 { --medalla-color: #26A69A; }
+.medalla--nivel3 { --medalla-color: #42A5F5; }
+.medalla--nivel4 { --medalla-color: #7E57C2; }
+.medalla--nivel5 { --medalla-color: #FFB300; }
+.medalla--nivel6 { --medalla-color: #E53935; }
+
+.medalla--bloqueada {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.medalla__icono {
+  font-size: calc(2.6rem*var(--font-scale,1));
+  line-height: 1;
+}
+
+.medalla__puntos {
+  font-size: calc(0.8rem*var(--font-scale,1));
+  font-weight: 700;
+  color: #333;
+}
+
+/* Tabla "¿Cómo gano puntos?" */
+.tabla-puntos {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  background: var(--color-bg-white);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.tabla-puntos th,
+.tabla-puntos td {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: calc(0.95rem*var(--font-scale,1));
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.tabla-puntos th {
+  background: var(--color-accent-green-light);
+  font-weight: 700;
+}
+.tabla-puntos td:last-child,
+.tabla-puntos th:last-child {
+  text-align: right;
+  white-space: nowrap;
+}

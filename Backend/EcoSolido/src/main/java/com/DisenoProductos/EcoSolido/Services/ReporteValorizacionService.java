@@ -43,12 +43,15 @@ public class ReporteValorizacionService {
     private final UsuarioRepository usuarioRepository;
     private final CloudinaryIntegration cloudinaryIntegration;
     private final ValidadorRUC validadorRUC;
+    private final InsigniaService insigniaService;
 
     public ReporteValorizacionService(ReporteValorizacionRepository reporteRepository,
                                       ReceptorRepository receptorRepository,
                                       UsuarioRepository usuarioRepository,
                                       CloudinaryIntegration cloudinaryIntegration,
-                                      ValidadorRUC validadorRUC) {
+                                      ValidadorRUC validadorRUC,
+                                      InsigniaService insigniaService) {
+        this.insigniaService = insigniaService;
         this.reporteRepository = reporteRepository;
         this.receptorRepository = receptorRepository;
         this.usuarioRepository = usuarioRepository;
@@ -118,7 +121,7 @@ public class ReporteValorizacionService {
     @Transactional
     public ReporteResponseDTO cambiarEstado(Integer idReporte, CambiarEstadoReporteDTO dto, String nombreUsuario) {
         exigirAdmin(nombreUsuario);
-        ReporteValorizacionEntity reporte = reporteRepository.findById(idReporte)
+        ReporteValorizacionEntity reporte = reporteRepository.buscarParaActualizar(idReporte)
                 .orElseThrow(() -> new ReporteNoEncontradoException("No existe el reporte " + idReporte));
 
         ReporteEstados actual = reporte.getEstado();
@@ -137,8 +140,22 @@ public class ReporteValorizacionService {
             reporte.setMotivoObservacion(null);
         }
         reporte.setEstado(nuevo);
-        log.info("ADMIN {} cambió el reporte {} de {} a {}", nombreUsuario, idReporte, actual, nuevo);
-        return ReporteResponseDTO.desde(reporteRepository.save(reporte));
+
+        // Al validar, la empresa gana puntos por los kg entregados (20 o 50 pts/kg según el residuo)
+        int puntos = 0;
+        if (nuevo == ReporteEstados.VALIDADO) {
+            puntos = reporte.getTipoResiduo().calcularPuntos(reporte.getPesoKg());
+            reporte.setPuntosOtorgados(puntos);
+        }
+        ReporteResponseDTO respuesta = ReporteResponseDTO.desde(reporteRepository.save(reporte));
+
+        if (puntos > 0) {
+            UsuarioEntity empresa = reporte.getEmpresa();
+            usuarioRepository.sumarPuntos(empresa.getIdUsuario(), puntos);
+            insigniaService.evaluarYDesbloquearInsignias(empresa.getNombreUsuario());
+        }
+        log.info("ADMIN {} cambió el reporte {} de {} a {} (+{} pts)", nombreUsuario, idReporte, actual, nuevo, puntos);
+        return respuesta;
     }
 
     private void exigirAdmin(String nombreUsuario) {

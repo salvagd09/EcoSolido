@@ -24,6 +24,8 @@ public record ReporteResponseDTO(
         boolean declaraNoProceso,
         String estado,
         String motivoObservacion,
+        Integer puntosOtorgados,     // solo cuando está VALIDADO
+        int puntosEstimados,         // lo que vale el reporte si se valida
         LocalDateTime fechaRegistro,
         List<String> urlsFotos
 ) {
@@ -44,6 +46,8 @@ public record ReporteResponseDTO(
                 r.isDeclaraNoProceso(),
                 r.getEstado().name(),
                 r.getMotivoObservacion(),
+                r.getPuntosOtorgados(),
+                r.getTipoResiduo().calcularPuntos(r.getPesoKg()),
                 r.getFechaRegistro(),
                 r.getFotos().stream().map(ReporteFotoEntity::getUrlFoto).toList()
         );

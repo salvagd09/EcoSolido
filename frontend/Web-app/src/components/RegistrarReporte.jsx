@@ -204,7 +204,7 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
       setMensajeExito(
         `Su entrega de ${reporteCreado.pesoKg} kg de ${reporteCreado.tipoResiduoEtiqueta} ` +
         `(comprobante ${reporteCreado.comprobante}) fue registrada y quedó como Pendiente ` +
-        'hasta que la municipalidad la valide.'
+        `hasta que la municipalidad la valide. Al validarse ganará ${reporteCreado.puntosEstimados} puntos.`
       )
       setShowSuccessModal(true)
     } catch (err) {
