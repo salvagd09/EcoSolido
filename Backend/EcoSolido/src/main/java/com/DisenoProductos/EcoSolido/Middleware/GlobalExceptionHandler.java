@@ -67,6 +67,25 @@ public class GlobalExceptionHandler {
                 ));
     }
     
+    @ExceptionHandler(com.DisenoProductos.EcoSolido.Services.AccesoDenegadoException.class)
+    public ResponseEntity<?> handleAccesoDenegado(com.DisenoProductos.EcoSolido.Services.AccesoDenegadoException ex) {
+        return ResponseEntity.status(403)
+                .body(Map.of("error", "Acceso denegado", "message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(com.DisenoProductos.EcoSolido.Services.ReporteNoEncontradoException.class)
+    public ResponseEntity<?> handleReporteNoEncontrado(com.DisenoProductos.EcoSolido.Services.ReporteNoEncontradoException ex) {
+        return ResponseEntity.status(404)
+                .body(Map.of("error", "No encontrado", "message", ex.getMessage()));
+    }
+
+    // Cambio de estado que no sigue el flujo (ej.: de PENDIENTE directo a VALIDADO)
+    @ExceptionHandler(com.DisenoProductos.EcoSolido.Services.EstadoReporteException.class)
+    public ResponseEntity<?> handleEstadoReporte(com.DisenoProductos.EcoSolido.Services.EstadoReporteException ex) {
+        return ResponseEntity.status(409)
+                .body(Map.of("error", "Conflicto", "message", ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGenericError(Exception ex) {
         return ResponseEntity.internalServerError()

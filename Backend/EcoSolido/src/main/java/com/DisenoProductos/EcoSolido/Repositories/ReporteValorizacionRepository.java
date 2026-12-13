@@ -14,8 +14,12 @@ public interface ReporteValorizacionRepository extends JpaRepository<ReporteValo
             Integer idReceptor, TipoComprobante tipoComprobante, String serie, String numero);
 
     /** Reportes de una empresa, del más reciente al más antiguo, con receptor y fotos ya cargados. */
-    @EntityGraph(attributePaths = {"receptor", "fotos"})
+    @EntityGraph(attributePaths = {"empresa", "receptor", "fotos"})
     List<ReporteValorizacionEntity> findByEmpresa_NombreUsuarioOrderByFechaRegistroDescIdReporteDesc(String nombreUsuario);
+
+    /** Todos los reportes (vista del ADMIN), del más reciente al más antiguo. */
+    @EntityGraph(attributePaths = {"empresa", "receptor", "fotos"})
+    List<ReporteValorizacionEntity> findAllByOrderByFechaRegistroDescIdReporteDesc();
 
     /** Por cada estado: [estado, cantidad de reportes, kg sumados]. */
     @Query("""

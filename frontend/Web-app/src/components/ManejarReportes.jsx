@@ -1,103 +1,122 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import './SeguimientoReportes.css'
 import ChangeStateConfirmModal from './ChangeStateConfirmModal'
+import { obtenerTodosLosReportes, cambiarEstadoReporte } from '../services/reportesApi'
 
-
+// Flujo de revisión: PENDIENTE -> EN_PROCESO -> VALIDADO u OBSERVADO
 const ESTADOS = {
-  PENDIENTE: 'pending',
-  EN_PROCESO: 'in-progress',
-  RESUELTO: 'resolved'
+  PENDIENTE: { etiqueta: 'Pendiente', clase: 'estado--pending' },
+  EN_PROCESO: { etiqueta: 'En proceso', clase: 'estado--progress' },
+  VALIDADO: { etiqueta: 'Validado', clase: 'estado--resolved' },
+  OBSERVADO: { etiqueta: 'Observado', clase: 'estado--observado' }
 }
 
-const CLASES_ESTADO = {
-  pending: 'estado--pending',
-  'in-progress': 'estado--progress',
-  resolved: 'estado--resolved'
+const FILTROS = [
+  { valor: 'TODOS', texto: 'Todos' },
+  { valor: 'PENDIENTE', texto: 'Pendientes' },
+  { valor: 'EN_PROCESO', texto: 'En proceso' },
+  { valor: 'VALIDADO', texto: 'Validados' },
+  { valor: 'OBSERVADO', texto: 'Observados' }
+]
+
+const TIPOS_COMPROBANTE = {
+  BOLETA: 'Boleta',
+  FACTURA: 'Factura',
+  LIQUIDACION: 'Liquidación de compra'
 }
 
-export default function ManejarReportes({ incidencias: propsIncidencias }) {
-  const [filtroEstado, setFiltroEstado] = useState('todos')
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const formatoKg = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+const kg = (valor) => `${formatoKg.format(Number(valor ?? 0))} kg`
+
+// "2026-12-05" -> "05-12-2026" sin pasar por Date (evita el desfase de un día por zona horaria)
+const formatearFecha = (fecha) => {
+  if (!fecha) return ''
+  const [anio, mes, dia] = fecha.slice(0, 10).split('-')
+  return `${dia}-${mes}-${anio}`
+}
+
+function EstadoBadge({ estado }) {
+  const info = ESTADOS[estado] ?? { etiqueta: estado, clase: '' }
+  return <span className={`incidencia-tarjeta__estado ${info.clase}`}>{info.etiqueta}</span>
+}
+
+export default function ManejarReportes() {
+  const [reportes, setReportes] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [errorCarga, setErrorCarga] = useState('')
+  const [filtroEstado, setFiltroEstado] = useState('TODOS')
   const [busqueda, setBusqueda] = useState('')
-  const [incidenciaSeleccionada, setIncidenciaSeleccionada] = useState(null)
-  const INCIDENCIAS_FALSAS = []
-  const [incidencias, setIncidencias] = useState(INCIDENCIAS_FALSAS)
+  // { reporte, nuevoEstado } mientras el modal de confirmación está abierto
+  const [cambio, setCambio] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+  const [errorCambio, setErrorCambio] = useState('')
+  const [mensaje, setMensaje] = useState('')
+
   useEffect(() => {
-    async function mostrarIncidencias() {
-      try {
-        const token = localStorage.getItem('token')
-        const response = await fetch(`${API_BASE}/incidencias/mostrarT`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-        const data2 = await response.json()
-        setIncidencias(data2)
-      } catch (error) {
-        console.error('Error al obtener incidencias', error)
-        setIncidencias(INCIDENCIAS_FALSAS)
-      }
-    }
-    mostrarIncidencias()
+    let cancelado = false
+    obtenerTodosLosReportes()
+      .then(lista => { if (!cancelado) setReportes(lista) })
+      .catch(err => { if (!cancelado) setErrorCarga(err.message || 'No se pudieron cargar los reportes.') })
+      .finally(() => { if (!cancelado) setCargando(false) })
+    return () => { cancelado = true }
   }, [])
-  async function handleCambioEstadoIncidencia(id, estado) {
-    setIncidenciaSeleccionada(null) // cierra el modal
-    const token = localStorage.getItem("token");
+
+  const conteo = useMemo(() => {
+    const c = { TODOS: reportes.length }
+    reportes.forEach(r => { c[r.estado] = (c[r.estado] ?? 0) + 1 })
+    return c
+  }, [reportes])
+
+  const reportesFiltrados = useMemo(() => {
+    const texto = busqueda.trim().toLowerCase()
+    return reportes.filter(r => {
+      if (filtroEstado !== 'TODOS' && r.estado !== filtroEstado) return false
+      if (!texto) return true
+      return [
+        r.empresaRazonSocial,
+        r.empresaRuc,
+        formatearFecha(r.fechaEntrega),
+        r.tipoResiduoEtiqueta,
+        r.receptorRazonSocial,
+        r.comprobante
+      ].some(c => (c ?? '').toLowerCase().includes(texto))
+    })
+  }, [reportes, filtroEstado, busqueda])
+
+  function abrirCambio(reporte, nuevoEstado) {
+    setErrorCambio('')
+    setMensaje('')
+    setCambio({ reporte, nuevoEstado })
+  }
+
+  async function confirmarCambio(motivo) {
+    const { reporte, nuevoEstado } = cambio
+    setEnviando(true)
+    setErrorCambio('')
     try {
-      const respuesta = await fetch(`${API_BASE}/incidencias/cambiarEstado/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ estado })
-      });
-
-      if (!respuesta.ok) {
-        const errorText = await respuesta.text();
-        throw new Error(`Error ${respuesta.status}: ${errorText}`);
-      }
-      const incidenciaActualizada = await respuesta.json();
-
-      setIncidencias(prev =>
-        prev.map(inc =>
-          inc.idIncidencia === incidenciaActualizada.idIncidencia ? incidenciaActualizada : inc
-        )
-      );
-      alert(`Estado actualizado a: ${incidenciaActualizada.estado}`);
-    } catch (error) {
-      console.error(error);
-      alert("Ocurrió un error al cambiar el estado.");
+      const actualizado = await cambiarEstadoReporte(reporte.idReporte, nuevoEstado, motivo)
+      setReportes(prev => prev.map(r => (r.idReporte === actualizado.idReporte ? actualizado : r)))
+      setMensaje(`Reporte ${actualizado.comprobante} de ${actualizado.empresaRazonSocial}: ${ESTADOS[actualizado.estado].etiqueta}.`)
+      setCambio(null)
+    } catch (err) {
+      setErrorCambio(err.message || 'No se pudo cambiar el estado.')
+    } finally {
+      setEnviando(false)
     }
   }
-  const formatearFecha = (fechaString) => {
-    if (!fechaString) return '';
-    const fecha = new Date(fechaString);
-    return new Intl.DateTimeFormat('es-ES', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).format(fecha).replace(/\//g, '-');
-  };
-  const incidenciasFiltradas = incidencias.filter(incidencia => {
-    const coincideEstado = filtroEstado === 'todos' ||
-      ESTADOS[incidencia.estado] === filtroEstado
-    const fechaFormateada = formatearFecha(incidencia.fecha).toLowerCase();
-    const coincideBusqueda =
-      fechaFormateada.includes(busqueda.toLowerCase()) ||
-      incidencia.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      (incidencia.direccionTexto?.toLowerCase() ?? '').includes(busqueda.toLowerCase())
-    return coincideEstado && coincideBusqueda
-  })
+
   return (
     <main className="seguimiento">
-      <h2 className="seguimiento__title">Seguimiento de Reportes</h2>
+      <h2 className="seguimiento__title">Gestión de Reportes</h2>
+
+      {mensaje && <div className="gestion__mensaje" role="status">{mensaje}</div>}
+      {errorCarga && <div className="gestion__mensaje gestion__mensaje--error" role="alert">{errorCarga}</div>}
 
       <div className="seguimiento__controls">
         <div className="seguimiento__search">
           <input
             type="text"
-            placeholder="Buscar por fecha, titulo o ubicacion..."
+            placeholder="Buscar por empresa, RUC, fecha, residuo, receptor o comprobante..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             className="seguimiento__search-input"
@@ -105,69 +124,95 @@ export default function ManejarReportes({ incidencias: propsIncidencias }) {
         </div>
 
         <div className="seguimiento__filtros">
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'todos' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('todos')}
-          >
-            Todos
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'pending' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('pending')}
-          >
-            Pendientes
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'in-progress' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('in-progress')}
-          >
-            En Proceso
-          </button>
-          <button
-            className={`seguimiento__filtro-btn ${filtroEstado === 'resolved' ? 'seguimiento__filtro-btn--active' : ''}`}
-            onClick={() => setFiltroEstado('resolved')}
-          >
-            Resueltos
-          </button>
+          {FILTROS.map(f => (
+            <button
+              key={f.valor}
+              type="button"
+              className={`seguimiento__filtro-btn ${filtroEstado === f.valor ? 'seguimiento__filtro-btn--active' : ''}`}
+              onClick={() => setFiltroEstado(f.valor)}
+            >
+              {f.texto} ({conteo[f.valor] ?? 0})
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="seguimiento__lista">
-        {incidenciasFiltradas.length === 0 ? (
+        {cargando ? (
+          <div className="seguimiento__vacio"><p>Cargando reportes...</p></div>
+        ) : reportesFiltrados.length === 0 ? (
           <div className="seguimiento__vacio">
-            <p>No se encontraron incidencias que coincidan con los filtros.</p>
+            <p>No se encontraron reportes que coincidan con los filtros.</p>
           </div>
         ) : (
           <div className="seguimiento__tarjetas">
-            {incidenciasFiltradas.map(incidencia => (
-              <div key={incidencia.idIncidencia} className="incidencia-tarjeta">
+            {reportesFiltrados.map(reporte => (
+              <div key={reporte.idReporte} className="incidencia-tarjeta">
                 <div className="incidencia-tarjeta__header">
-                  <h3 className="incidencia-tarjeta__titulo">{incidencia.titulo}</h3>
-                  <span className={`incidencia-tarjeta__estado estado--${CLASES_ESTADO[ESTADOS[incidencia.estado]]}`}>
-                    {incidencia.estado}
-                  </span>
+                  <h3 className="incidencia-tarjeta__titulo">
+                    {reporte.tipoResiduoEtiqueta} · {kg(reporte.pesoKg)}
+                  </h3>
+                  <EstadoBadge estado={reporte.estado} />
                 </div>
-                <p className="incidencia-tarjeta__fecha">Fecha: {formatearFecha(incidencia.fecha)} </p>
-                <p className="incidencia-tarjeta__descripcion">{incidencia.descripcion}</p>
-                <p className="incidencia-tarjeta__ubicacion">Ubicación: {!incidencia.direccionTexto ? "No se sabe" : incidencia.direccionTexto}</p>
-                {incidencia.urlsImagenes && incidencia.urlsImagenes.length > 0 && (
-                  <img
-                    src={incidencia.urlsImagenes[0]}
-                    alt={incidencia.titulo}
-                    className="incidencia-tarjeta__imagen"
-                  />
+                <p className="gestion__empresa">
+                  {reporte.empresaRazonSocial} · RUC {reporte.empresaRuc}
+                </p>
+                <p className="incidencia-tarjeta__fecha">Entregado el {formatearFecha(reporte.fechaEntrega)}</p>
+                <p className="incidencia-tarjeta__descripcion">
+                  <strong>Receptor:</strong> {reporte.receptorRazonSocial}
+                </p>
+                <p className="incidencia-tarjeta__ubicacion">
+                  {TIPOS_COMPROBANTE[reporte.tipoComprobante] ?? reporte.tipoComprobante} {reporte.comprobante}
+                </p>
+                {reporte.declaraNoProceso && (
+                  <p className="incidencia-tarjeta__ubicacion">Declara que el residuo no proviene del proceso productivo.</p>
                 )}
-                {incidencia.estado != "RESUELTO" && (<button type="submit" className="seguimiento__cambio-btn" onClick={() => setIncidenciaSeleccionada(incidencia)}>Cambiar estado de incidencia</button>)}
+                {reporte.observaciones && (
+                  <p className="incidencia-tarjeta__ubicacion"><strong>Observaciones:</strong> {reporte.observaciones}</p>
+                )}
+                {reporte.estado === 'OBSERVADO' && reporte.motivoObservacion && (
+                  <p className="reporte-tarjeta__motivo"><strong>Motivo:</strong> {reporte.motivoObservacion}</p>
+                )}
+                {reporte.urlsFotos?.map((url, i) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer" title="Abrir la foto en tamaño completo">
+                    <img src={url} alt={`Foto ${i + 1} del comprobante ${reporte.comprobante}`} className="incidencia-tarjeta__imagen" />
+                  </a>
+                ))}
+
+                {reporte.estado === 'PENDIENTE' && (
+                  <div className="gestion__acciones">
+                    <button type="button" className="gestion__btn gestion__btn--proceso"
+                      onClick={() => abrirCambio(reporte, 'EN_PROCESO')}>
+                      Marcar como En Proceso
+                    </button>
+                  </div>
+                )}
+                {reporte.estado === 'EN_PROCESO' && (
+                  <div className="gestion__acciones">
+                    <button type="button" className="gestion__btn gestion__btn--validar"
+                      onClick={() => abrirCambio(reporte, 'VALIDADO')}>
+                      Validar
+                    </button>
+                    <button type="button" className="gestion__btn gestion__btn--observar"
+                      onClick={() => abrirCambio(reporte, 'OBSERVADO')}>
+                      Observar
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         )}
       </div>
-      {incidenciaSeleccionada && (
+
+      {cambio && (
         <ChangeStateConfirmModal
-          onConfirm={() => handleCambioEstadoIncidencia(incidenciaSeleccionada.idIncidencia, incidenciaSeleccionada.estado)}
-          onCancel={() => setIncidenciaSeleccionada(null)}
-          estado={incidenciaSeleccionada.estado}
+          nuevoEstado={cambio.nuevoEstado}
+          comprobante={`${cambio.reporte.comprobante} · ${cambio.reporte.empresaRazonSocial}`}
+          enviando={enviando}
+          error={errorCambio}
+          onConfirm={confirmarCambio}
+          onCancel={() => setCambio(null)}
         />
       )}
     </main>

@@ -114,6 +114,32 @@ export function obtenerMetricasReportes() {
   return obtenerJson("/reportes/metricas");
 }
 
+/** ADMIN: todos los reportes de todas las empresas. */
+export function obtenerTodosLosReportes() {
+  return obtenerJson("/reportes/admin");
+}
+
+/**
+ * ADMIN: cambia el estado de un reporte.
+ * estado: "EN_PROCESO" | "VALIDADO" | "OBSERVADO" (el motivo es obligatorio al observar)
+ */
+export async function cambiarEstadoReporte(idReporte, estado, motivo = null) {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE}/reportes/${idReporte}/estado`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ estado, motivo }),
+  });
+  const cuerpo = await response.text();
+  if (!response.ok) {
+    throw new Error(extraerMensajeError(cuerpo, response.status));
+  }
+  return JSON.parse(cuerpo);
+}
+
 export async function registrarReporte(datos, urlsFotos, archivos) {
   const formData = new FormData();
   formData.append(

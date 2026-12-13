@@ -36,6 +36,7 @@ const IconResueltos = () => (
 // Estados del reporte (backend) -> texto, clase CSS y filtro
 const ESTADOS = {
   PENDIENTE: { etiqueta: 'Pendiente', clase: 'estado--pending' },
+  EN_PROCESO: { etiqueta: 'En proceso', clase: 'estado--progress' },
   VALIDADO: { etiqueta: 'Validado', clase: 'estado--resolved' },
   OBSERVADO: { etiqueta: 'Observado', clase: 'estado--observado' }
 }
@@ -46,7 +47,7 @@ const TIPOS_COMPROBANTE = {
   LIQUIDACION: 'Liquidación de compra'
 }
 
-const METRICAS_VACIAS = { total: 0, pendientes: 0, validados: 0, observados: 0, kgValidados: 0, kgPendientes: 0 }
+const METRICAS_VACIAS = { total: 0, pendientes: 0, enProceso: 0, validados: 0, observados: 0, kgValidados: 0, kgPorRevisar: 0 }
 
 const formatoKg = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 const kg = (valor) => `${formatoKg.format(Number(valor ?? 0))} kg`
@@ -110,12 +111,14 @@ export default function SeguimientoReportes() {
     })
   }, [reportes, filtroEstado, busqueda])
 
+  const porRevisar = metricas.pendientes + metricas.enProceso
   const sinReportes = !cargando && !error && metricas.total === 0
   const valor = (contenido) => (cargando ? '...' : contenido)
 
   const FILTROS = [
     { valor: 'TODOS', texto: 'Todos' },
     { valor: 'PENDIENTE', texto: 'Pendientes' },
+    { valor: 'EN_PROCESO', texto: 'En proceso' },
     { valor: 'VALIDADO', texto: 'Validados' },
     { valor: 'OBSERVADO', texto: 'Observados' }
   ]
@@ -151,9 +154,12 @@ export default function SeguimientoReportes() {
           <div className="metrica-card__icon"><IconProceso /></div>
           <div className="metrica-card__content">
             <span className="metrica-card__numero">
-              {valor(`${metricas.pendientes} (${porcentaje(metricas.pendientes, metricas.total)}%)`)}
+              {valor(`${porRevisar} (${porcentaje(porRevisar, metricas.total)}%)`)}
             </span>
-            <span className="metrica-card__label">Pendientes de revisión · {kg(metricas.kgPendientes)}</span>
+            <span className="metrica-card__label">
+              Por revisar · {kg(metricas.kgPorRevisar)}
+              <br />{metricas.pendientes} pendientes, {metricas.enProceso} en proceso
+            </span>
           </div>
         </div>
 
