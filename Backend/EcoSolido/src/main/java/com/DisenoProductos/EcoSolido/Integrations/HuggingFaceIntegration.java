@@ -22,13 +22,43 @@ import java.util.Map;
 @Service
 public class HuggingFaceIntegration {
 
-    @Value("${huggingface.api.key}")
+    /*
+     * Proveedor de IA con API compatible con OpenAI (/chat/completions): Google Gemini o Hugging Face.
+     * Se cambia solo desde application.properties (URL, clave y modelos), sin tocar el código.
+     */
+    @Value("${ia.api.key}")
     private String apiKey;
 
-    @Value("${huggingface.api.url}")
+    @Value("${ia.api.url}")
     private String apiUrl;
 
+    /** Modelo que acepta imágenes (describir fotos y leer comprobantes). */
+    @Value("${ia.modelo.vision}")
+    private String modeloVision;
+
+    /** Modelo para tareas de solo texto (títulos y recomendaciones). */
+    @Value("${ia.modelo.texto}")
+    private String modeloTexto;
+
+    /**
+     * Cuánto "piensa" el modelo antes de responder (Gemini 2.5 o superior). Vacío = no se envía,
+     * necesario para proveedores que no lo aceptan (p. ej. Hugging Face).
+     */
+    @Value("${ia.reasoning-effort:}")
+    private String reasoningEffort;
+
     private final WebClient webClient = WebClient.create();
+
+    /** Arma el cuerpo de la petición; maxTokens y temperatura son opcionales (null = no se envían). */
+    private Map<String, Object> cuerpo(String modelo, Object content, Integer maxTokens, Integer temperatura) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("model", modelo);
+        body.put("messages", List.of(Map.of("role", "user", "content", content)));
+        if (maxTokens != null) body.put("max_tokens", maxTokens);
+        if (temperatura != null) body.put("temperature", temperatura);
+        if (reasoningEffort != null && !reasoningEffort.isBlank()) body.put("reasoning_effort", reasoningEffort);
+        return body;
+    }
     @Cacheable(value="descripciones",key = "#urlFotos.toString()")
     public String describirFotos(List<String> urlFotos) {
         try {
@@ -59,12 +89,7 @@ public class HuggingFaceIntegration {
                 ));
             }
 
-            Map<String, Object> body = Map.of(
-                    "model", "google/gemma-4-31B-it",
-                    "messages", List.of(
-                            Map.of("role", "user", "content", content)
-                    )
-            );
+            Map<String, Object> body = cuerpo(modeloVision, content, null, null);
 
             Map response = webClient.post()
                     .uri(apiUrl)
@@ -81,7 +106,7 @@ public class HuggingFaceIntegration {
 
         }  catch (Exception e) {
             if (e instanceof org.springframework.web.reactive.function.client.WebClientResponseException wce) {
-                System.err.println("Error HF: " + wce.getResponseBodyAsString());
+                System.err.println("Error IA: " + wce.getResponseBodyAsString());
             }
             throw new HuggingFaceException("No se pudo describir las fotos.", e);
         }
@@ -114,12 +139,7 @@ public class HuggingFaceIntegration {
             for (String url : urlFotos) {
                 content.add(Map.of("type", "image_url", "image_url", Map.of("url", aDataUri(url))));
             }
-            Map<String, Object> body = Map.of(
-                    "model", "google/gemma-4-31B-it",
-                    "max_tokens", 400,
-                    "temperature", 0,
-                    "messages", List.of(Map.of("role", "user", "content", content))
-            );
+            Map<String, Object> body = cuerpo(modeloVision, content, 4096, 0);
             Map response = webClient.post()
                     .uri(apiUrl)
                     .header("Authorization", "Bearer " + apiKey)
@@ -134,7 +154,7 @@ public class HuggingFaceIntegration {
             return RespuestaComprobanteParser.parsear((String) message.get("content"));
         } catch (Exception e) {
             if (e instanceof WebClientResponseException wce) {
-                System.err.println("Error HF: " + wce.getResponseBodyAsString());
+                System.err.println("Error IA: " + wce.getResponseBodyAsString());
             }
             throw new HuggingFaceException(
                     "No se pudo verificar el comprobante con IA en este momento. Revise la foto manualmente.", e);
@@ -152,18 +172,10 @@ public class HuggingFaceIntegration {
     @Cacheable(value="titulos",key="#descripcion")
     public String generarTitulo(String descripcion) {
         try {
-            Map<String, Object> body = Map.of(
-                    "model", "meta-llama/Llama-3.1-8B-Instruct",
-                    "max_tokens",30,
-                    "messages", List.of(
-                            Map.of(
-                                    "role", "user",
-                                    "content", "Genera un título corto y descriptivo (máximo 6 palabras) " +
-                                            "en español para una incidencia urbana con esta descripción: \"" +
-                                            descripcion + "\". Responde SOLO con el título, sin comillas ni explicaciones."
-                            )
-                    )
-            );
+            String prompt = "Genera un título corto y descriptivo (máximo 6 palabras) " +
+                    "en español para una incidencia urbana con esta descripción: \"" +
+                    descripcion + "\". Responde SOLO con el título, sin comillas ni explicaciones.";
+            Map<String, Object> body = cuerpo(modeloTexto, prompt, 2048, null);
 
             Map response = webClient.post()
                     .uri(apiUrl)
@@ -187,20 +199,12 @@ public class HuggingFaceIntegration {
                 ? " Contexto adicional: " + request.getContexto() + "."
                 : "";
         try{
-            Map<String, Object> body = Map.of(
-                    "model", "google/gemma-4-31B-it",
-                    "max_tokens", 300,
-                    "messages", List.of(
-                            Map.of(
-                                    "role", "user",
-                                    "content", "Genera exactamente 2 recomendaciones prácticas y diferentes " +
-                                            "para un ciudadano de Lima sobre cómo manejar correctamente residuos de tipo: '" +
-                                            request.getTipoMaterial() + "'." + contextoExtra +
-                                            " Responde SOLO con un JSON con este formato exacto, sin texto adicional: " +
-                                            "{\"recomendaciones\": [\"recomendacion1\", \"recomendacion2\"]}"
-                            )
-                    )
-            );
+            String prompt = "Genera exactamente 2 recomendaciones prácticas y diferentes " +
+                    "para un ciudadano de Lima sobre cómo manejar correctamente residuos de tipo: '" +
+                    request.getTipoMaterial() + "'." + contextoExtra +
+                    " Responde SOLO con un JSON con este formato exacto, sin texto adicional: " +
+                    "{\"recomendaciones\": [\"recomendacion1\", \"recomendacion2\"]}";
+            Map<String, Object> body = cuerpo(modeloTexto, prompt, 4096, null);
             Map response = webClient.post()
                     .uri(apiUrl)
                     .header("Authorization", "Bearer " + apiKey)
