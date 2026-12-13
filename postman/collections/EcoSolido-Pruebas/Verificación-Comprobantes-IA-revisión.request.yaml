@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/reportes/{{reporteOkId}}/verificar-ia"
+method: POST
+scripts:
+  - type: afterResponse
+    code: "const v = pm.response.json();\r
+
+      pm.test(\"La IA pide revisar\", () =>
+      pm.expect(v.resultado).to.eql(\"REVISAR\"));\r
+
+      pm.test(\"Detecta el peso equivocado\", () => {\r
+
+      \    const peso = v.campos.find(c => c.campo === \"Peso\");\r
+
+      \    pm.expect(peso.estado).to.eql(\"NO_COINCIDE\");\r
+
+      });"
+    language: text/javascript
+order: 16000

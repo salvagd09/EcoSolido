@@ -34,7 +34,7 @@ variables:
     value: ""
     disabled: false
   - key: tokenEmpresa
-    value: ""
+    secret: true
     disabled: false
   - key: receptorDemoId
     value: ""
@@ -43,6 +43,9 @@ variables:
     value: ""
     disabled: false
   - key: reportePesoMalId
+    value: ""
+    disabled: false
+  - key: reporteDemoID
     value: ""
     disabled: false
 auth:

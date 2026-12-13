@@ -8,7 +8,8 @@ scripts:
 
       pm.test(\"Status 200\", () => pm.response.to.have.status(200));\r
 
-      pm.test(\"El resultado es COINCIDE\", () => pm.expect(v.resultado).to.eql(\"COINCIDE\"));\r
+      pm.test(\"El resultado es COINCIDE\", () =>
+      pm.expect(v.resultado).to.eql(\"COINCIDE\"));\r
 
       pm.test(\"El peso coincide\", () => {\r
 
@@ -18,4 +19,4 @@ scripts:
 
       });"
     language: text/javascript
-order: 16000
+order: 18000

@@ -20,6 +20,6 @@ scripts:
       pm.test(\"Existe el receptor demo\", () =>
       pm.expect(receptor).to.exist);\r
 
-      pm.collectionVariables.set(\"receptorDemoId\", receptor.idReceptor);"
+      pm.collectionVariables.set(\"receptorDemoId\", receptor.id);\r\n"
     language: text/javascript
 order: 6000

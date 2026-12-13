@@ -13,14 +13,16 @@ body:
     - type: file
       key: fotos
       src:
-        - /C:/Users/Usuario/Desktop/UTP8/Negociación y narrativa/EcoSolido-main/postman/globals/comprobante_prueba.jpg
+        - /C:/Users/Usuario/Desktop/UTP8/Negociación y
+          narrativa/EcoSolido-main/postman/globals/comprobante_prueba.jpg
       description: ""
       disabled: false
 scripts:
   - type: beforeRequest
     code: "const hoy = new Date();\r
 
-      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, \"0\")}-${String(hoy.getDate()).padStart(2, \"0\")}`;\r
+      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() +
+      1).padStart(2, \"0\")}-${String(hoy.getDate()).padStart(2, \"0\")}`;\r
 
       const numero = String(Date.now()).slice(-7);\r
 
@@ -46,7 +48,8 @@ scripts:
 
       \    observaciones: \"Prueba automatizada de Postman\",\r
 
-      \    declaraNoProceso: pm.collectionVariables.get(\"requiereDeclaracion\") === \"true\"\r
+      \    declaraNoProceso: pm.collectionVariables.get(\"requiereDeclaracion\")
+      === \"true\"\r
 
       }));"
     language: text/javascript
@@ -75,7 +78,8 @@ scripts:
 
       \    pm.expect(r.pesoKg).to.eql(25.5);\r
 
-      \    pm.expect(r.comprobante).to.eql(\"B001-\" + pm.collectionVariables.get(\"numeroComprobante\"));\r
+      \    pm.expect(r.comprobante).to.eql(\"B001-\" +
+      pm.collectionVariables.get(\"numeroComprobante\"));\r
 
       });\r
 
@@ -93,4 +97,4 @@ scripts:
 
       pm.collectionVariables.set(\"reportePesoMalId\", r.idReporte);"
     language: text/javascript
-order: 8843
+order: 8000

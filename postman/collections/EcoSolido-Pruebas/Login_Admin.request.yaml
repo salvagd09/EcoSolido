@@ -31,4 +31,4 @@ scripts:
 
       pm.collectionVariables.set(\"tokenAdmin\", data.token);\r\n"
     language: text/javascript
-order: 11000
+order: 12000
