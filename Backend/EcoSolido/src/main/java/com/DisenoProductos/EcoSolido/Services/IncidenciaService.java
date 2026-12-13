@@ -1,7 +1,6 @@
 package com.DisenoProductos.EcoSolido.Services;
 
 import com.DisenoProductos.EcoSolido.Integrations.CloudinaryIntegration;
-import com.DisenoProductos.EcoSolido.Integrations.HuggingFaceIntegration;
 import com.DisenoProductos.EcoSolido.Models.DTOs.IncidenciaRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasResponseDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.SeguirIncidenciaResponseDTO;
@@ -33,17 +32,14 @@ public class IncidenciaService  {
     @Autowired
     private final CloudinaryIntegration cloudinaryIntegration;
     @Autowired
-    private final HuggingFaceIntegration huggingFaceIntegration;
-    @Autowired
     public UsuarioRepository usuarioRepository;
     @Autowired
     public InsigniaService insigniaService;
     private static final int PUNTOS_POR_INCIDENCIA = 10;
 
-    public IncidenciaService(IncidenciaRepository incidenciaRepository, CloudinaryIntegration cloudinaryIntegration, HuggingFaceIntegration huggingFaceIntegration, UsuarioRepository usuarioRepository, InsigniaService insigniaService) {
+    public IncidenciaService(IncidenciaRepository incidenciaRepository, CloudinaryIntegration cloudinaryIntegration, UsuarioRepository usuarioRepository, InsigniaService insigniaService) {
         this.incidenciaRepository = incidenciaRepository;
         this.cloudinaryIntegration = cloudinaryIntegration;
-        this.huggingFaceIntegration = huggingFaceIntegration;
         this.usuarioRepository = usuarioRepository;
         this.insigniaService = insigniaService;
     }
@@ -98,18 +94,7 @@ public class IncidenciaService  {
         incidencia.setDescripcion(incidenciaDTO.getDescripcion());
         incidencia.setCategoria(incidenciaDTO.getCategoria());
         incidencia.setUsuario(usuario);
-        String titulo;
-        /* Mejora para tener código eficiente:
-        Validar longitud de texto para evitar peticiones vacías a la IA (Llama)*/
-        if (incidenciaDTO.getDescripcion() != null && incidenciaDTO.getDescripcion().trim().length() > 5) {
-            try {
-                titulo = huggingFaceIntegration.generarTitulo(incidenciaDTO.getDescripcion());
-            } catch (Exception e) {
-                titulo = "Incidencia #" + incidenciaDTO.getCategoria();
-            }
-        } else {
-            titulo = "Incidencia #" + incidenciaDTO.getCategoria();
-        }
+        String titulo = "Incidencia #" + incidenciaDTO.getCategoria();
         incidencia.setTitulo(titulo);
         List<IncidenciaFotoEntity> fotosEntidad = new ArrayList<>();
 
@@ -145,18 +130,6 @@ public class IncidenciaService  {
 
         // HU012: Evaluar y desbloquear insignias
         return insigniaService.evaluarYDesbloquearInsignias(nombreUsuario);
-    }
-    public String generarDescripcion(List<String> urlFotos){
-        /* Mejora para tener código eficiente:
-        Validar que existan fotos antes de realizar llamadas a la GPU de Hugging Face*/
-        if (urlFotos == null || urlFotos.isEmpty()) {
-            return "No se proporcionaron imágenes.";
-        }
-        try {
-            return huggingFaceIntegration.describirFotos(urlFotos);
-        } catch (Exception e) {
-            throw new HuggingFaceException("No se pudo describir la foto.", e);
-        }
     }
     public List<String> subirFotos(List<MultipartFile> fotos) throws IOException {
         List<String> urls = new ArrayList<>();

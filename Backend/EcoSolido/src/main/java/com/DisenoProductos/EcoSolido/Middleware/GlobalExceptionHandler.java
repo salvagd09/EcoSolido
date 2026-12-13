@@ -1,6 +1,6 @@
 package com.DisenoProductos.EcoSolido.Middleware;
 
-import com.DisenoProductos.EcoSolido.Services.HuggingFaceException;
+import com.DisenoProductos.EcoSolido.Services.IAException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -20,13 +20,13 @@ public class GlobalExceptionHandler {
                 .orElse("Error de validación");
         return ResponseEntity.badRequest().body(mensaje);
     }
-    @ExceptionHandler(HuggingFaceException.class)
-    public ResponseEntity<?> handleIAError(HuggingFaceException ex) {
+    @ExceptionHandler(IAException.class)
+    public ResponseEntity<?> handleIAError(IAException ex) {
         return ResponseEntity.status(503)
                 .body(Map.of(
                     "error", "Error de IA",
                     "message", ex.getMessage() != null ? ex.getMessage() : 
-                        "Lo siento, no pude ver muy bien las fotos. ¿Podrías volver a intentarlo?"
+                        "El servicio de IA no está disponible en este momento."
                 ));
     }
     

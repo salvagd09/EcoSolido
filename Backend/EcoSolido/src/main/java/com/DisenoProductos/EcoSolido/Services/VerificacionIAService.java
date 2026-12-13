@@ -1,6 +1,6 @@
 package com.DisenoProductos.EcoSolido.Services;
 
-import com.DisenoProductos.EcoSolido.Integrations.HuggingFaceIntegration;
+import com.DisenoProductos.EcoSolido.Integrations.IAIntegration;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ComprobanteLeidoDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.VerificacionIADTO;
 import com.DisenoProductos.EcoSolido.Models.Entities.ReporteFotoEntity;
@@ -23,11 +23,11 @@ public class VerificacionIAService {
     private static final Logger log = LoggerFactory.getLogger(VerificacionIAService.class);
 
     private final ReporteValorizacionRepository reporteRepository;
-    private final HuggingFaceIntegration huggingFace;
+    private final IAIntegration ia;
 
-    public VerificacionIAService(ReporteValorizacionRepository reporteRepository, HuggingFaceIntegration huggingFace) {
+    public VerificacionIAService(ReporteValorizacionRepository reporteRepository, IAIntegration ia) {
         this.reporteRepository = reporteRepository;
-        this.huggingFace = huggingFace;
+        this.ia = ia;
     }
 
     @Cacheable(value = "verificacionesIA", key = "#idReporte")
@@ -39,7 +39,7 @@ public class VerificacionIAService {
         if (urls.isEmpty()) {
             throw new ReporteInvalidoException("El reporte no tiene fotos para verificar");
         }
-        ComprobanteLeidoDTO leido = huggingFace.leerComprobante(urls);
+        ComprobanteLeidoDTO leido = ia.leerComprobante(urls);
         VerificacionIADTO resultado = ComparadorComprobante.comparar(reporte, leido);
         log.info("Verificación IA del reporte {}: {}", idReporte, resultado.resultado());
         return resultado;

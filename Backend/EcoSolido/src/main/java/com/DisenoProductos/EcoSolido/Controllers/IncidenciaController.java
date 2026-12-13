@@ -70,18 +70,6 @@ public class IncidenciaController {
         String userName=authentication.getName();
         return ResponseEntity.ok(incidenciaService.obtenerMetricas(userName));
     }
-    @PostMapping("/generar-descripcion")
-    public ResponseEntity<?> generarDescripcion(@RequestBody DescribirFotosRequestDTO request){
-        if (request.getImagenes() == null || request.getImagenes().isEmpty()) {
-            return ResponseEntity.badRequest().body("Debe adjuntar al menos 1 foto para generar una descripciÃ³n.");
-        }
-        try {
-            String descripcion = incidenciaService.generarDescripcion(request.getImagenes());
-            return ResponseEntity.ok(new DescribirFotosResponseDTO(descripcion));
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Ocurrio un error al procesar las imagenes con Inteligencia Artificial.");
-        }
-    }
     @PostMapping("/subir-fotos")
     public ResponseEntity<?> subirFotos(@RequestPart("fotos") List<MultipartFile> fotos) {
         if (fotos == null || fotos.isEmpty()) {

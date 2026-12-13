@@ -2,20 +2,20 @@ import './HelpModal.css'
 
 const PASOS = [
     {
-        titulo: "1. Sube tus fotos",
-        descripcion: "Arrastra o selecciona hasta 5 fotos del problema. Formatos aceptados: JPG, PNG, WEBP. Máximo 50 MB en total."
+        titulo: "1. Sube la foto del comprobante",
+        descripcion: "Selecciona hasta 2 fotos: el comprobante (boleta, factura o liquidación) y, si tiene, el ticket de pesaje. Asegúrate de que se lean bien el RUC, la serie, el número y el peso."
     },
     {
-        titulo: "2. Selecciona una categoría",
-        descripcion: "Elige la categoría que mejor describa la incidencia (basura, contenedor dañado, escombros, etc.)."
+        titulo: "2. Completa los datos de la entrega",
+        descripcion: "Indica la fecha de entrega, el tipo de residuo, el peso en kg y el receptor autorizado al que entregaste los residuos."
     },
     {
-        titulo: "3. Escribe o genera una descripción",
-        descripcion: "Describe el problema con detalle o usa el botón de IA para generar una descripción automática a partir de tus fotos."
+        titulo: "3. Ingresa el comprobante",
+        descripcion: "Elige el tipo de comprobante y escribe su serie y número tal como aparecen en la foto."
     },
     {
-        titulo: "4. Registra la incidencia",
-        descripcion: "Haz click en 'Registrar incidencia'. Recibirás una confirmación y tu reporte quedará guardado en el sistema."
+        titulo: "4. Registra el reporte",
+        descripcion: "Acepta la declaración y haz click en 'Registrar reporte'. Tu reporte quedará como Pendiente hasta que sea revisado."
     }
 ]
 
@@ -30,20 +30,17 @@ const FAQS = [
     },
     {
         pregunta: "¿Puedo registrar sin fotos?",
-        respuesta: "No, al menos una foto es obligatoria para validar la incidencia."
+        respuesta: "No, la foto del comprobante es obligatoria para validar el reporte."
     },
     {
         pregunta: "¿Qué hace la IA?",
-        respuesta: "Analiza tus fotos y genera automáticamente una descripción del problema. Puedes editarla antes de enviar."
+        respuesta: "Ayuda al administrador a revisar tu reporte: lee la foto del comprobante y compara sus datos (RUC del receptor, serie, número, fecha, peso y tipo de residuo) con lo que declaraste. La decisión final siempre la toma una persona."
     },
     {   pregunta: "¿Para qué sirven los botones 🗛+,A y 🗚-?",
         respuesta:"Son botones que permiten modificar el tamaño de la fuente de los títulos, subtítulos y otros campos textuales. 🗛+ aumenta el tamaño,A lo regresa a su tamaño original y 🗚- disminuye el tamaño"
     },
     {   pregunta: "¿Para qué sirven el bóton de la luna que se encuentra junto a mi nombre?",
         respuesta:"Sirve para cambiar la pestaña a modo nocturno para que sea más fácil de ver en la noche. En caso quiera retornar al modo de vista por defecto, presione otra vez el botón que ahora estará con el símbolo del sol "
-    },
-    {   pregunta: "¿Cómo funciona el botón de dictar descripción?",
-        respuesta:"Funciona de manera similar al botón de grabación de voz de WhatsApp. Mantén presionado el botón mientras dictas la descripción de la incidencia y tu voz se convertirá automáticamente en texto, permitiéndote registrar el reporte de forma más rápida."
     },
     {   pregunta: "¿Cómo funciona la búsqueda por voz en Seguimiento de Reportes?",
         respuesta:"Haz click en el botón que tiene un micrófono 🎤.Luego di el tipo de residuo, el receptor o el número de comprobante que buscas y presiona el botón que ahora tiene el símbolo ⏹ cuando termines."
@@ -75,7 +72,7 @@ export default function HelpModal({ onClose,fontScale = 1 }) {
                 </div>
 
                 <div className="help-modal__body">
-                    <h3 className="help-modal__section-title">Pasos para registrar una incidencia</h3>
+                    <h3 className="help-modal__section-title">Pasos para registrar un reporte</h3>
                     <ol className="help-modal__steps">
                         {PASOS.map((paso, i) => (
                             <li key={i} className="help-modal__step">
