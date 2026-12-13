@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/reportes/{{reporteOkId}}/verificar-ia"
+method: POST
+scripts:
+  - type: afterResponse
+    code: "const v = pm.response.json();\r
+
+      pm.test(\"Status 200\", () => pm.response.to.have.status(200));\r
+
+      pm.test(\"El resultado es COINCIDE\", () => pm.expect(v.resultado).to.eql(\"COINCIDE\"));\r
+
+      pm.test(\"El peso coincide\", () => {\r
+
+      \    const peso = v.campos.find(c => c.campo === \"Peso\");\r
+
+      \    pm.expect(peso.estado).to.eql(\"COINCIDE\");\r
+
+      });"
+    language: text/javascript
+order: 16000

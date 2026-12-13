@@ -50,4 +50,4 @@ auth:
     type: bearer
     name: Bearer Token
     credentials:
-      token: "{{tokenEmpresa}}"
+      token: "{{tokenAdmin}}}"
