@@ -1,0 +1,48 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/reportes/{{idReporte}}/estado"
+method: PATCH
+body:
+  type: json
+  content: '{"estado": "VALIDADO"}'
+scripts:
+  - type: beforeRequest
+    code: ""
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"Responde 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const r = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Es el mismo reporte\", () => {\r
+
+      \    pm.expect(r.idReporte).to.eql(Number(pm.collectionVariables.get(\"idReporte\")));\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Quedó VALIDADO\", () => {\r
+
+      \    pm.expect(r.estado).to.eql(\"VALIDADO\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Otorgó los puntos estimados\", () => {\r
+
+      \    pm.expect(r.puntosOtorgados).to.eql(r.puntosEstimados);\r
+
+      });"
+    language: text/javascript
+examples: .resources/Prueba_Cambio_Estado2.resources/examples
+order: 11140

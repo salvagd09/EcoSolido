@@ -32,13 +32,15 @@ body:
     }"
 scripts:
   - type: beforeRequest
-    code: "// Genera un RUC válido (que empieza con 20 y tiene bien el dígito verificador)\r
+    code: "// Genera un RUC válido (que empieza con 20 y tiene bien el dígito
+      verificador)\r
 
       function generarRuc() {\r
 
       \    const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];\r
 
-      \    const base = \"20\" + String(Math.floor(Math.random() * 1e8)).padStart(8, \"0\");\r
+      \    const base = \"20\" + String(Math.floor(Math.random() *
+      1e8)).padStart(8, \"0\");\r
 
       \    let suma = 0;\r
 
@@ -56,23 +58,27 @@ scripts:
 
       \r
 
-      const sufijo = String(Date.now()).slice(-6);   // cambia en cada ejecución\r
+      const sufijo = String(Date.now()).slice(-6);   // cambia en cada
+      ejecución\r
 
       pm.collectionVariables.set(\"nuevoRuc\", generarRuc());\r
 
       pm.collectionVariables.set(\"nuevoUsuario\", \"prueba_\" + sufijo);\r
 
-      pm.collectionVariables.set(\"nuevoCorreo\", \"prueba\" + sufijo + \"@demo.pe\");\r
+      pm.collectionVariables.set(\"nuevoCorreo\", \"prueba\" + sufijo +
+      \"@demo.pe\");\r
 
-      pm.collectionVariables.set(\"nuevoTelefono\", \"9\" + String(Date.now()).slice(-8));"
+      pm.collectionVariables.set(\"nuevoTelefono\", \"9\" +
+      String(Date.now()).slice(-8));"
     language: text/javascript
   - type: afterResponse
     code: "pm.test(\"Responde sin giro\", () => {\r
 
       \    pm.response.to.have.status(400);\r
 
-      \    pm.expect(pm.response.text()).to.include(\"Debe seleccionar el giro del negocio\")\r
+      \    pm.expect(pm.response.text()).to.include(\"Debe seleccionar el giro
+      del negocio\")\r
 
       })"
     language: text/javascript
-order: 3627
+order: 3000

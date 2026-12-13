@@ -12,6 +12,7 @@ scripts:
 
       })\r
 
-      pm.collectionVariables.set(\"requiereDeclaracion\", String(pm.response.json().requiereDeclaracion))"
+      pm.collectionVariables.set(\"requiereDeclaracion\",
+      String(pm.response.json().requiereDeclaracion))"
     language: text/javascript
 order: 7000

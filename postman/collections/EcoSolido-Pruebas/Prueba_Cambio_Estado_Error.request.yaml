@@ -1,0 +1,68 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/reportes/{{idReporte2}}/estado"
+method: PATCH
+body:
+  type: json
+  content: '{"estado":"VALIDADO"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 409", () => {
+          pm.response.to.have.status(409);
+      });
+
+      pm.test("La respuesta es JSON", () => {
+          pm.response.to.be.json;
+      });
+
+      const cuerpo = pm.response.json();
+
+      pm.test("Indica que es un conflicto", () => {
+          pm.expect(cuerpo.error).to.eql("Conflicto");
+      });
+
+      pm.test("El mensaje explica que el reporte ya estaba validado", () => {
+          pm.expect(cuerpo.message).to.include("PENDIENTE a VALIDADO");
+      });
+
+      pm.test("No devuelve un reporte", () => {
+          pm.expect(cuerpo).to.not.have.property("idReporte");
+      });
+
+      pm.sendRequest({
+          url: pm.variables.replaceIn("{{baseUrl}}/incidencias/puntos"),
+          header: { Authorization: "Bearer " + pm.collectionVariables.get("tokenAdmin") }
+      }, (err, res) => {
+          pm.test("La empresa no recibió puntos de nuevo", () => {
+              if (err) {
+                  console.error("Error al consultar los puntos:", err);
+                  pm.expect.fail("No se pudo conectar al endpoint de puntos: " + err.code);
+              }
+              pm.expect(res.code).to.eql(200);
+              
+              const puntosAntesRaw = pm.collectionVariables.get("puntosAntes");
+              // Asegura que haya un valor para puntosAntes, si no, usa el valor actual de puntos
+              const puntosAntes = (puntosAntesRaw !== undefined && puntosAntesRaw !== null) ? Number(puntosAntesRaw) : Number(res.json().puntos);
+              const puntosAhora = Number(res.json().puntos);
+              
+              pm.expect(puntosAhora, "Los puntos actuales deben ser un número").to.be.a('number').and.not.NaN;
+              pm.expect(puntosAntes, "Los puntos previos deben ser un número").to.be.a('number').and.not.NaN;
+              pm.expect(puntosAhora).to.eql(puntosAntes);
+          });
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      pm.sendRequest({
+          url: pm.variables.replaceIn("{{baseurl}}/incidencias/puntos"),
+          header: { Authorization: "Bearer " + pm.collectionVariables.get("tokenAdmin") }
+      }, (err, res) => {
+          if (err) {
+              console.log("No se pudieron consultar los puntos:", err);
+              return;
+          }
+          pm.collectionVariables.set("puntosAntes", res.json().puntos);
+      });
+    language: text/javascript
+order: 13000

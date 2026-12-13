@@ -133,6 +133,7 @@ INSERT INTO receptor (ruc, razon_social, tipo, direccion, distrito, latitud, lon
 SELECT '20600000072', 'EO-RS DEMO NORTE S.A.C.', 'EO_RS',
        'AV. UNIVERSITARIA 9000', 'CARABAYLLO', -11.8900, -77.0450, b'1'
  WHERE NOT EXISTS (SELECT 1 FROM receptor WHERE ruc = '20600000072');
-
 -- Revisión
 SELECT id_receptor, ruc, razon_social, tipo, distrito, activo FROM receptor;
+Select * from reporte_valorizacion;
+Select * from reporte;

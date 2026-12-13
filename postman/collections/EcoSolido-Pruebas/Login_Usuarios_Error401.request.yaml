@@ -6,7 +6,7 @@ body:
   type: json
   content: "{\r
 
-    \    \"nombreUsuario\": \"{{usuario}}\",\r
+    \    \"nombreUsuario\": \"{{usuario_empresa}}\",\r
 
     \    \"contrasena\": \"prueba123\"\r
 

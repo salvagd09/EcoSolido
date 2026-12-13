@@ -1,18 +1,44 @@
 $kind: collection
 variables:
-  nuevoRuc: ""
-  nuevoUsuario: ""
-  nuevoCorreo: ""
-  nuevoTelefono: ""
-  token: ""
-  receptorId: ""
-  requiereDeclaracion: ""
-  numeroComprobante: ""
-  reporteJson: ""
-  idReporte: ""
+  - key: nuevoRuc
+    value: ""
+    disabled: false
+  - key: nuevoUsuario
+    value: ""
+    disabled: false
+  - key: nuevoCorreo
+    value: ""
+    disabled: false
+  - key: nuevoTelefono
+    value: ""
+    disabled: false
+  - key: token
+    secret: true
+    disabled: false
+  - key: receptorId
+    value: ""
+    disabled: false
+  - key: requiereDeclaracion
+    value: ""
+    disabled: false
+  - key: numeroComprobante
+    value: ""
+    disabled: false
+  - key: reporteJson
+    value: ""
+    disabled: false
+  - key: idReporte
+    value: ""
+    disabled: false
+  - key: tokenAdmin
+    secret: true
+    disabled: false
+  - key: idReporte2
+    value: ""
+    disabled: false
 auth:
   - id: 86f23be0-4504-473b-9e86-f2507cdc5f8e
     type: bearer
     name: Bearer Token
     credentials:
-      token: "{{token}}"
+      token: "{{tokenAdmin}}"

@@ -1,0 +1,68 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/reportes/{{idReporte}}/estado"
+method: PATCH
+body:
+  type: json
+  content: '{"estado": "EN_PROCESO"}'
+scripts:
+  - type: beforeRequest
+    code: ""
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"Responde con estado 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const r = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Es el mismo reporte que se pidió cambiar\", () => {\r
+
+      \    pm.expect(r.idReporte).to.eql(Number(pm.collectionVariables.get(\"id\
+      Reporte\")));\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Quedó EN_PROCESO\", () => {\r
+
+      \    pm.expect(r.estado).to.eql(\"EN_PROCESO\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Todavía no otorga puntos\", () => {\r
+
+      \    pm.expect(r.puntosOtorgados).to.be.null;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"No tiene motivo de observación\", () => {\r
+
+      \    pm.expect(r.motivoObservacion).to.be.null;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Conserva los datos del reporte\", () => {\r
+
+      \    pm.expect(r.comprobante).to.be.a(\"string\").and.not.empty;\r
+
+      \    pm.expect(r.pesoKg).to.be.a(\"number\").and.above(0);\r
+
+      \    pm.expect(r.puntosEstimados).to.be.a(\"number\").and.above(0);\r
+
+      });"
+    language: text/javascript
+order: 12000
