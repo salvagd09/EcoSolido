@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import './SeguimientoReportes.css'
 import ChangeStateConfirmModal from './ChangeStateConfirmModal'
-import { obtenerTodosLosReportes, cambiarEstadoReporte } from '../services/reportesApi'
+import { obtenerTodosLosReportes, cambiarEstadoReporte, verificarComprobanteConIA } from '../services/reportesApi'
 
 // Flujo de revisión: PENDIENTE -> EN_PROCESO -> VALIDADO u OBSERVADO
 const ESTADOS = {
@@ -35,6 +35,47 @@ const formatearFecha = (fecha) => {
   return `${dia}-${mes}-${anio}`
 }
 
+// Resultado general de la verificación con IA
+const RESULTADOS_IA = {
+  COINCIDE: { icono: '✅', texto: 'Coincide con lo declarado', clase: 'verificacion-ia--ok' },
+  REVISAR: { icono: '⚠️', texto: 'Hay datos que no coinciden', clase: 'verificacion-ia--revisar' },
+  NO_ES_COMPROBANTE: { icono: '❌', texto: 'No parece un comprobante', clase: 'verificacion-ia--error' },
+  ILEGIBLE: { icono: '❓', texto: 'No se pudo leer', clase: 'verificacion-ia--revisar' }
+}
+
+const ICONOS_CAMPO = { COINCIDE: '✅', NO_COINCIDE: '⚠️', NO_ENCONTRADO: '➖' }
+
+function VerificacionIA({ verificacion }) {
+  if (verificacion.cargando) {
+    return <div className="verificacion-ia" role="status">🤖 Leyendo el comprobante con IA...</div>
+  }
+  if (verificacion.error) {
+    return <div className="verificacion-ia verificacion-ia--error" role="alert">{verificacion.error}</div>
+  }
+  const { resultado, resumen, campos } = verificacion.datos
+  const info = RESULTADOS_IA[resultado]
+  return (
+    <div className={`verificacion-ia ${info.clase}`}>
+      <p className="verificacion-ia__titulo">{info.icono} IA: {info.texto}</p>
+      <p className="verificacion-ia__resumen">{resumen}</p>
+      {campos.length > 0 && (
+        <ul className="verificacion-ia__lista">
+          {campos.map(c => (
+            <li key={c.campo} className={c.estado === 'NO_COINCIDE' ? 'verificacion-ia__dato--mal' : ''}>
+              <span aria-hidden="true">{ICONOS_CAMPO[c.estado]}</span>{' '}
+              <strong>{c.campo}:</strong>{' '}
+              {c.estado === 'COINCIDE' && c.leido}
+              {c.estado === 'NO_ENCONTRADO' && <span className="verificacion-ia__tenue">no se ve en la foto</span>}
+              {c.estado === 'NO_COINCIDE' && <>foto dice {c.leido}, declaró {c.declarado}</>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="verificacion-ia__aviso">La IA puede equivocarse: revise la foto antes de decidir.</p>
+    </div>
+  )
+}
+
 function EstadoBadge({ estado }) {
   const info = ESTADOS[estado] ?? { etiqueta: estado, clase: '' }
   return <span className={`incidencia-tarjeta__estado ${info.clase}`}>{info.etiqueta}</span>
@@ -51,6 +92,8 @@ export default function ManejarReportes() {
   const [enviando, setEnviando] = useState(false)
   const [errorCambio, setErrorCambio] = useState('')
   const [mensaje, setMensaje] = useState('')
+  // Verificaciones con IA por idReporte: { cargando } | { error } | { datos }
+  const [verificaciones, setVerificaciones] = useState({})
 
   useEffect(() => {
     let cancelado = false
@@ -82,6 +125,19 @@ export default function ManejarReportes() {
       ].some(c => (c ?? '').toLowerCase().includes(texto))
     })
   }, [reportes, filtroEstado, busqueda])
+
+  async function verificarConIA(idReporte) {
+    setVerificaciones(prev => ({ ...prev, [idReporte]: { cargando: true } }))
+    try {
+      const datos = await verificarComprobanteConIA(idReporte)
+      setVerificaciones(prev => ({ ...prev, [idReporte]: { datos } }))
+    } catch (err) {
+      setVerificaciones(prev => ({
+        ...prev,
+        [idReporte]: { error: err.message || 'No se pudo verificar con IA. Revise la foto manualmente.' }
+      }))
+    }
+  }
 
   function abrirCambio(reporte, nuevoEstado) {
     setErrorCambio('')
@@ -178,6 +234,21 @@ export default function ManejarReportes() {
                     <img src={url} alt={`Foto ${i + 1} del comprobante ${reporte.comprobante}`} className="incidencia-tarjeta__imagen" />
                   </a>
                 ))}
+
+                {verificaciones[reporte.idReporte] && (
+                  <VerificacionIA verificacion={verificaciones[reporte.idReporte]} />
+                )}
+                {(reporte.estado === 'PENDIENTE' || reporte.estado === 'EN_PROCESO') &&
+                  !verificaciones[reporte.idReporte]?.datos && (
+                  <button
+                    type="button"
+                    className="gestion__btn gestion__btn--ia"
+                    disabled={verificaciones[reporte.idReporte]?.cargando}
+                    onClick={() => verificarConIA(reporte.idReporte)}
+                  >
+                    {verificaciones[reporte.idReporte]?.error ? '🤖 Reintentar verificación con IA' : '🤖 Verificar con IA'}
+                  </button>
+                )}
 
                 {reporte.estado === 'PENDIENTE' && (
                   <div className="gestion__acciones">
