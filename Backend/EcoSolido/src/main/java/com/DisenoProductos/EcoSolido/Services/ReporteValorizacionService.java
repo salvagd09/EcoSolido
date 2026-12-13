@@ -9,6 +9,7 @@ import com.DisenoProductos.EcoSolido.Models.DTOs.PerfilEmpresaDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReceptorResponseDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
+import com.DisenoProductos.EcoSolido.Models.DTOs.VerificacionIADTO;
 import com.DisenoProductos.EcoSolido.Models.Entities.ReceptorEntity;
 import com.DisenoProductos.EcoSolido.Models.Entities.ReporteFotoEntity;
 import com.DisenoProductos.EcoSolido.Models.Entities.ReporteValorizacionEntity;
@@ -44,14 +45,17 @@ public class ReporteValorizacionService {
     private final CloudinaryIntegration cloudinaryIntegration;
     private final ValidadorRUC validadorRUC;
     private final InsigniaService insigniaService;
+    private final VerificacionIAService verificacionIAService;
 
     public ReporteValorizacionService(ReporteValorizacionRepository reporteRepository,
                                       ReceptorRepository receptorRepository,
                                       UsuarioRepository usuarioRepository,
                                       CloudinaryIntegration cloudinaryIntegration,
                                       ValidadorRUC validadorRUC,
-                                      InsigniaService insigniaService) {
+                                      InsigniaService insigniaService,
+                                      VerificacionIAService verificacionIAService) {
         this.insigniaService = insigniaService;
+        this.verificacionIAService = verificacionIAService;
         this.reporteRepository = reporteRepository;
         this.receptorRepository = receptorRepository;
         this.usuarioRepository = usuarioRepository;
@@ -156,6 +160,12 @@ public class ReporteValorizacionService {
         }
         log.info("ADMIN {} cambió el reporte {} de {} a {} (+{} pts)", nombreUsuario, idReporte, actual, nuevo, puntos);
         return respuesta;
+    }
+
+    /** ADMIN: compara con IA lo declarado en el reporte con lo que se lee en la foto del comprobante. */
+    public VerificacionIADTO verificarConIA(Integer idReporte, String nombreUsuario) {
+        exigirAdmin(nombreUsuario);
+        return verificacionIAService.verificar(idReporte);
     }
 
     private void exigirAdmin(String nombreUsuario) {

@@ -4,6 +4,7 @@ import com.DisenoProductos.EcoSolido.Models.DTOs.CambiarEstadoReporteDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasReportesDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
+import com.DisenoProductos.EcoSolido.Models.DTOs.VerificacionIADTO;
 import com.DisenoProductos.EcoSolido.Services.ReporteValorizacionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -60,6 +61,15 @@ public class ReporteValorizacionController {
             @RequestBody @Valid CambiarEstadoReporteDTO cambio,
             Authentication authentication) {
         return ResponseEntity.ok(reporteService.cambiarEstado(idReporte, cambio, authentication.getName()));
+    }
+
+    /**
+     * ADMIN: la IA lee la foto del comprobante y la compara con lo declarado.
+     * Es solo una ayuda: responde 503 si Hugging Face no está disponible.
+     */
+    @PostMapping("/{idReporte}/verificar-ia")
+    public ResponseEntity<VerificacionIADTO> verificarConIA(@PathVariable Integer idReporte, Authentication authentication) {
+        return ResponseEntity.ok(reporteService.verificarConIA(idReporte, authentication.getName()));
     }
 
     /**
