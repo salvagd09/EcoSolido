@@ -7,7 +7,7 @@ public class InsigniaResponseDTO {
     private String nombre;
     private String descripcion;
     private String icono;
-    private Integer requisitoIncidencias;
+    private Integer requisitoPuntos;
     private String recompensa;
     private boolean desbloqueada;
     private LocalDateTime fechaDesbloqueo;
@@ -15,13 +15,13 @@ public class InsigniaResponseDTO {
     public InsigniaResponseDTO() {}
 
     public InsigniaResponseDTO(Integer idInsignia, String nombre, String descripcion, String icono,
-                               Integer requisitoIncidencias, String recompensa, boolean desbloqueada,
+                               Integer requisitoPuntos, String recompensa, boolean desbloqueada,
                                LocalDateTime fechaDesbloqueo) {
         this.idInsignia = idInsignia;
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.icono = icono;
-        this.requisitoIncidencias = requisitoIncidencias;
+        this.requisitoPuntos = requisitoPuntos;
         this.recompensa = recompensa;
         this.desbloqueada = desbloqueada;
         this.fechaDesbloqueo = fechaDesbloqueo;
@@ -39,8 +39,8 @@ public class InsigniaResponseDTO {
     public String getIcono() { return icono; }
     public void setIcono(String icono) { this.icono = icono; }
 
-    public Integer getRequisitoIncidencias() { return requisitoIncidencias; }
-    public void setRequisitoIncidencias(Integer requisitoIncidencias) { this.requisitoIncidencias = requisitoIncidencias; }
+    public Integer getRequisitoPuntos() { return requisitoPuntos; }
+    public void setRequisitoPuntos(Integer requisitoPuntos) { this.requisitoPuntos = requisitoPuntos; }
 
     public String getRecompensa() { return recompensa; }
     public void setRecompensa(String recompensa) { this.recompensa = recompensa; }

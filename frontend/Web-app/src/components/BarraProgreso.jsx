@@ -1,67 +1,55 @@
 import './BarraProgreso.css'
-const puntosCategoria = [
-    {
-        puntosNecesarios: 10,
-        insignia: 'Primer reporte'
-    },
-    {
-        puntosNecesarios: 50,
-        insignia: 'Reportero activo'
-    },
-    {
-        puntosNecesarios: 100,
-        insignia: 'Guardián del barrio'
-    },
-    {
-        puntosNecesarios: 150,
-        insignia: 'EcoHéroe'
-    },
-    {
-        puntosNecesarios: 200,
-        insignia: 'Embajador EcoSólido'
-    },
-]
-export default function BarraProgreso({ puntos }) {
-    const puntosNum = Number(puntos) 
-    const maxPuntos = 200
-    const nivelActual = [...puntosCategoria].reverse().find(nivel => puntos >= nivel.puntosNecesarios)
-    const nivelSiguiente = puntosCategoria.find(nivel => puntos < nivel.puntosNecesarios)
-    const puntosBase = nivelActual?.puntosNecesarios ?? 0
-    const puntajeMaximo = nivelSiguiente?.puntosNecesarios ?? maxPuntos
-    const progreso = Math.min(((puntos - puntosBase) / (puntajeMaximo - puntosBase)) * 100, 100)
-    return (
-        <>
-            <div className="barraProgreso">
-                <div className="barraProgreso__info">
-                    <span className="barraProgreso__nivel">
-                        Te encuentras en la insignia: {nivelActual ? `${nivelActual.insignia}` : 'Sin insignia'}
-                    </span>
 
-                </div>
-                <div className="barraProgreso__contenedor">
-                    <div
-                        className="barraProgreso__relleno"
-                        style={{ width: `${progreso}%` }}
-                    />
-                </div>
-                <div className="barraProgreso__meta">
-                    {puntosNum === 0 ? (
-                        <p className="barraProgreso__sinContribuciones">
-                            Aún no has realizado contribuciones. ¡Registra tu primera incidencia!
-                        </p>
-                    ):
-                    nivelSiguiente ? (<>
-                        <span className="barraProgreso__puntos">Actualmente tienes {puntos} puntos. Necesitas {puntajeMaximo - puntos} para llegar a ser: </span>
+/**
+ * Progreso hacia la siguiente insignia.
+ * insignias: [{ nombre, requisitoPuntos }] ordenadas de menor a mayor (vienen del backend)
+ */
+export default function BarraProgreso({ puntos, insignias = [] }) {
+    const puntosNum = Number(puntos) || 0
+    const niveles = [...insignias].sort((a, b) => a.requisitoPuntos - b.requisitoPuntos)
+    const nivelActual = [...niveles].reverse().find(n => puntosNum >= n.requisitoPuntos)
+    const nivelSiguiente = niveles.find(n => puntosNum < n.requisitoPuntos)
+    const puntosBase = nivelActual?.requisitoPuntos ?? 0
+    const puntajeMeta = nivelSiguiente?.requisitoPuntos ?? puntosBase
+    const progreso = nivelSiguiente
+        ? Math.min(((puntosNum - puntosBase) / (puntajeMeta - puntosBase)) * 100, 100)
+        : 100
+
+    return (
+        <div className="barraProgreso">
+            <div className="barraProgreso__info">
+                <span className="barraProgreso__nivel">
+                    Insignia actual: {nivelActual ? `${nivelActual.icono ?? ''} ${nivelActual.nombre}` : 'Sin insignia'}
+                </span>
+                <span>{puntosNum} pts</span>
+            </div>
+            <div
+                className="barraProgreso__contenedor"
+                role="progressbar"
+                aria-valuemin={puntosBase}
+                aria-valuemax={puntajeMeta}
+                aria-valuenow={puntosNum}
+            >
+                <div className="barraProgreso__relleno" style={{ width: `${progreso}%` }} />
+            </div>
+            <div className="barraProgreso__meta">
+                {puntosNum === 0 ? (
+                    <p className="barraProgreso__sinContribuciones">
+                        Aún no tienes puntos. Registra tus entregas: sumarán puntos cuando la municipalidad las valide.
+                    </p>
+                ) : nivelSiguiente ? (
+                    <>
+                        <span className="barraProgreso__puntos">
+                            Tienes {puntosNum} puntos. Te faltan {puntajeMeta - puntosNum} para llegar a:{' '}
+                        </span>
                         <span className="barraProgreso__sigInsignia">
-                            <strong>{nivelSiguiente.insignia}</strong>
+                            <strong>{nivelSiguiente.icono} {nivelSiguiente.nombre}</strong> ({puntajeMeta} pts)
                         </span>
                     </>
-                    ) : (
-                        <span>🎉 ¡Has alcanzado el nivel máximo!</span>
-                    )}
-                </div>
+                ) : (
+                    <span>🎉 ¡Has alcanzado la insignia máxima!</span>
+                )}
             </div>
-
-        </>
+        </div>
     )
 }

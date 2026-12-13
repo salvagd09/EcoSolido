@@ -19,8 +19,9 @@ public class InsigniaEntity {
     @Column(nullable = false)
     private String icono;
 
-    @Column(name = "requisito_incidencias", nullable = false)
-    private Integer requisitoIncidencias;
+    /** Puntos acumulados que necesita la empresa para desbloquearla. */
+    @Column(name = "requisito_puntos", nullable = false)
+    private Integer requisitoPuntos;
 
     @Column(name = "recompensa", length = 500)
     private String recompensa;
@@ -37,8 +38,8 @@ public class InsigniaEntity {
     public String getIcono() { return icono; }
     public void setIcono(String icono) { this.icono = icono; }
 
-    public Integer getRequisitoIncidencias() { return requisitoIncidencias; }
-    public void setRequisitoIncidencias(Integer requisitoIncidencias) { this.requisitoIncidencias = requisitoIncidencias; }
+    public Integer getRequisitoPuntos() { return requisitoPuntos; }
+    public void setRequisitoPuntos(Integer requisitoPuntos) { this.requisitoPuntos = requisitoPuntos; }
 
     public String getRecompensa() { return recompensa; }
     public void setRecompensa(String recompensa) { this.recompensa = recompensa; }

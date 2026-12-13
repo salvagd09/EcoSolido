@@ -633,3 +633,15 @@
 .gestion__btn--validar { background: #2E7D32; }
 .gestion__btn--observar { background: #C62828; }
 .gestion__btn:hover { filter: brightness(1.1); }
+
+.reporte-tarjeta__puntos {
+  font-size: calc(0.9rem*var(--font-scale,1));
+  font-weight: 600;
+  color: #2E7D32;
+  margin-bottom: 8px;
+}
+
+.reporte-tarjeta__puntos--pendiente {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}

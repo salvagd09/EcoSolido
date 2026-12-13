@@ -267,6 +267,14 @@ export default function SeguimientoReportes() {
                 <p className="incidencia-tarjeta__ubicacion">
                   {TIPOS_COMPROBANTE[reporte.tipoComprobante] ?? reporte.tipoComprobante} {reporte.comprobante}
                 </p>
+                {reporte.estado === 'VALIDADO' && (
+                  <p className="reporte-tarjeta__puntos">⭐ +{reporte.puntosOtorgados ?? 0} puntos ganados</p>
+                )}
+                {(reporte.estado === 'PENDIENTE' || reporte.estado === 'EN_PROCESO') && (
+                  <p className="reporte-tarjeta__puntos reporte-tarjeta__puntos--pendiente">
+                    ⭐ {reporte.puntosEstimados} puntos al validarse
+                  </p>
+                )}
                 {reporte.estado === 'OBSERVADO' && reporte.motivoObservacion && (
                   <p className="reporte-tarjeta__motivo">
                     <strong>Motivo:</strong> {reporte.motivoObservacion}
