@@ -1,8 +1,4 @@
-import { MENSAJE_FOTOS_NO_VISIBLES } from "../utils/iaDescripcion";
-
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
-const MAX_LADO_PX = 1280;
-const CALIDAD_JPEG = 0.82;
 function extraerMensajeError(cuerpo, status) {
   if (status === 502) {
     return (
@@ -19,7 +15,7 @@ function extraerMensajeError(cuerpo, status) {
     } catch {
       return (
         cuerpo ||
-        "Servicio de IA no disponible. Configura HF_TOKEN antes de iniciar el backend."
+        "Servicio de IA no disponible. Configura GEMINI_API_KEY antes de iniciar el backend."
       );
     }
   }
@@ -33,38 +29,6 @@ function extraerMensajeError(cuerpo, status) {
     return data.message ?? data.error ?? cuerpo;
   } catch {
     return cuerpo;
-  }
-}
-
-export async function leerComprobanteConIA(urlsFotos) {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_BASE}/reportes/leer-comprobante`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ imagenes: urlsFotos }),
-  });
-
-  const cuerpo = await response.text();
-  if (!response.ok) {
-    throw new Error(extraerMensajeError(cuerpo, response.status));
-  }
-
-  try {
-    const data = JSON.parse(cuerpo);
-    // Todos los campos pueden venir null si la IA no los encontró
-    return {
-      tipoComprobante: data.tipoComprobante ?? null,
-      serie: data.serie ?? null,
-      numero: data.numero ?? null,
-      fecha: data.fecha ?? null,
-      pesoKg: data.pesoKg ?? null,
-      tipoResiduo: data.tipoResiduo ?? null,
-    };
-  } catch (err) {
-    throw new Error("Respuesta inválida del servidor.", { cause: err });
   }
 }
 
@@ -205,58 +169,6 @@ export async function subirFotosACloudinary(archivos) {
   return data.urls;
 }
 
-export async function registrarIncidencia(
-  categoria,
-  descripcion,
-  urlsFotos,
-  archivos,
-  direccionTexto,
-  latitud,
-  longitud,
-) {
-  const formData = new FormData();
-  const incidenciaBlob = new Blob(
-    [
-      JSON.stringify({
-        categoria,
-        descripcion,
-        latitud,
-        longitud,
-        direccionTexto,
-      }),
-    ],
-    { type: "application/json" },
-  );
-  formData.append("incidencia", incidenciaBlob);
-  const token = localStorage.getItem("token");
-
-  if (urlsFotos.length > 0) {
-    urlsFotos.forEach((url) => formData.append("urlsFotos", url));
-  } else {
-    archivos.forEach((file) => formData.append("fotos", file));
-  }
-
-  const response = await fetch(`${API_BASE}/incidencias/registrar`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
-
-  const cuerpo = await response.text();
-
-  if (!response.ok) {
-    throw new Error(extraerMensajeError(cuerpo, response.status));
-  }
-
-  try {
-    return JSON.parse(cuerpo);
-  } catch {
-    return { mensaje: cuerpo, puntosGanados: 0 };
-  }
-}
-
 export async function obtenerPuntosUsuario() {
   const token = localStorage.getItem("token");
   console.log("Token puntos:", token);
@@ -294,21 +206,3 @@ export async function obtenerInsigniasUsuario() {
 
   return JSON.parse(cuerpo);
 }
-
-export function esErrorTecnicoIA(mensaje) {
-  if (!mensaje) return true;
-  const m = mensaje.toLowerCase();
-  return (
-    m.includes("hf_token") ||
-    m.includes("hugging face") ||
-    m.includes("backend") ||
-    m.includes("puerto 8080") ||
-    m.includes("502") ||
-    m.includes("503") ||
-    m.includes("error del servidor") ||
-    m.includes("error inesperado") ||
-    m.includes("error de hugging")
-  );
-}
-
-export { MENSAJE_FOTOS_NO_VISIBLES };
