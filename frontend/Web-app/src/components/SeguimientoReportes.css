@@ -590,3 +590,46 @@
   border-radius:5px;
   border:none;
 }
+/* Gestión de Reportes (ADMIN) */
+.gestion__empresa {
+  font-size: calc(0.85rem*var(--font-scale,1));
+  color: var(--color-text-secondary);
+  margin: 0 0 8px;
+}
+
+.gestion__mensaje {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.gestion__mensaje--error {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.gestion__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gestion__btn {
+  flex: 1;
+  padding: 10px;
+  font-size: calc(0.95rem*var(--font-scale,1));
+  font-weight: 600;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.gestion__btn--proceso { background: #1565C0; }
+.gestion__btn--validar { background: #2E7D32; }
+.gestion__btn--observar { background: #C62828; }
+.gestion__btn:hover { filter: brightness(1.1); }

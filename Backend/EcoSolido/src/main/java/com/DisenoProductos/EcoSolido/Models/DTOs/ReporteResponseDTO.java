@@ -10,6 +10,8 @@ import java.util.List;
 
 public record ReporteResponseDTO(
         Integer idReporte,
+        String empresaRazonSocial,
+        String empresaRuc,
         LocalDate fechaEntrega,
         String tipoResiduo,
         String tipoResiduoEtiqueta,
@@ -28,6 +30,8 @@ public record ReporteResponseDTO(
     public static ReporteResponseDTO desde(ReporteValorizacionEntity r) {
         return new ReporteResponseDTO(
                 r.getIdReporte(),
+                r.getEmpresa().getRazonSocial(),
+                r.getEmpresa().getRuc(),
                 r.getFechaEntrega(),
                 r.getTipoResiduo().name(),
                 r.getTipoResiduo().getEtiqueta(),

@@ -1,5 +1,6 @@
 package com.DisenoProductos.EcoSolido.Controllers;
 
+import com.DisenoProductos.EcoSolido.Models.DTOs.CambiarEstadoReporteDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasReportesDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteRequestDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ReporteResponseDTO;
@@ -44,6 +45,21 @@ public class ReporteValorizacionController {
     @GetMapping("/metricas")
     public ResponseEntity<MetricasReportesDTO> metricas(Authentication authentication) {
         return ResponseEntity.ok(reporteService.obtenerMetricas(authentication.getName()));
+    }
+
+    /** ADMIN: todos los reportes de todas las empresas (pantalla "Gestión de Reportes"). */
+    @GetMapping("/admin")
+    public ResponseEntity<List<ReporteResponseDTO>> todos(Authentication authentication) {
+        return ResponseEntity.ok(reporteService.listarTodos(authentication.getName()));
+    }
+
+    /** ADMIN: cambia el estado de un reporte. Body: {"estado": "EN_PROCESO" | "VALIDADO" | "OBSERVADO", "motivo": "..."} */
+    @PatchMapping("/{idReporte}/estado")
+    public ResponseEntity<ReporteResponseDTO> cambiarEstado(
+            @PathVariable Integer idReporte,
+            @RequestBody @Valid CambiarEstadoReporteDTO cambio,
+            Authentication authentication) {
+        return ResponseEntity.ok(reporteService.cambiarEstado(idReporte, cambio, authentication.getName()));
     }
 
     /**

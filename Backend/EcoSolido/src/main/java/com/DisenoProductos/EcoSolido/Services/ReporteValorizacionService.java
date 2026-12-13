@@ -2,6 +2,7 @@ package com.DisenoProductos.EcoSolido.Services;
 
 import com.DisenoProductos.EcoSolido.Integrations.CloudinaryIntegration;
 import com.DisenoProductos.EcoSolido.Integrations.ValidadorRUC;
+import com.DisenoProductos.EcoSolido.Models.DTOs.CambiarEstadoReporteDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.ComprobanteDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.MetricasReportesDTO;
 import com.DisenoProductos.EcoSolido.Models.DTOs.PerfilEmpresaDTO;
@@ -84,20 +85,68 @@ public class ReporteValorizacionService {
     /** Cantidad de reportes por estado y kg acumulados de la empresa con sesión iniciada. */
     @Transactional(readOnly = true)
     public MetricasReportesDTO obtenerMetricas(String nombreUsuario) {
-        long pendientes = 0, validados = 0, observados = 0;
-        BigDecimal kgValidados = BigDecimal.ZERO, kgPendientes = BigDecimal.ZERO;
+        long pendientes = 0, enProceso = 0, validados = 0, observados = 0;
+        BigDecimal kgValidados = BigDecimal.ZERO, kgPorRevisar = BigDecimal.ZERO;
         for (Object[] fila : reporteRepository.resumirPorEstado(nombreUsuario)) {
             ReporteEstados estado = (ReporteEstados) fila[0];
             long cantidad = ((Number) fila[1]).longValue();
             BigDecimal kg = new BigDecimal(fila[2].toString());
             switch (estado) {
-                case PENDIENTE -> { pendientes = cantidad; kgPendientes = kg; }
+                case PENDIENTE -> { pendientes = cantidad; kgPorRevisar = kgPorRevisar.add(kg); }
+                case EN_PROCESO -> { enProceso = cantidad; kgPorRevisar = kgPorRevisar.add(kg); }
                 case VALIDADO -> { validados = cantidad; kgValidados = kg; }
                 case OBSERVADO -> observados = cantidad;
             }
         }
-        return new MetricasReportesDTO(pendientes + validados + observados,
-                pendientes, validados, observados, kgValidados, kgPendientes);
+        return new MetricasReportesDTO(pendientes + enProceso + validados + observados,
+                pendientes, enProceso, validados, observados, kgValidados, kgPorRevisar);
+    }
+
+    /** Todos los reportes de todas las empresas. Solo ADMIN. */
+    @Transactional(readOnly = true)
+    public List<ReporteResponseDTO> listarTodos(String nombreUsuario) {
+        exigirAdmin(nombreUsuario);
+        return reporteRepository.findAllByOrderByFechaRegistroDescIdReporteDesc().stream()
+                .map(ReporteResponseDTO::desde)
+                .toList();
+    }
+
+    /**
+     * El ADMIN revisa un reporte: PENDIENTE -> EN_PROCESO -> VALIDADO u OBSERVADO.
+     * Al observar es obligatorio indicar el motivo, que la empresa ve en su Seguimiento.
+     */
+    @Transactional
+    public ReporteResponseDTO cambiarEstado(Integer idReporte, CambiarEstadoReporteDTO dto, String nombreUsuario) {
+        exigirAdmin(nombreUsuario);
+        ReporteValorizacionEntity reporte = reporteRepository.findById(idReporte)
+                .orElseThrow(() -> new ReporteNoEncontradoException("No existe el reporte " + idReporte));
+
+        ReporteEstados actual = reporte.getEstado();
+        ReporteEstados nuevo = dto.estado();
+        if (!actual.puedeCambiarA(nuevo)) {
+            throw new EstadoReporteException("No se puede pasar un reporte de " + actual + " a " + nuevo);
+        }
+
+        if (nuevo == ReporteEstados.OBSERVADO) {
+            String motivo = dto.motivo() == null ? "" : dto.motivo().trim();
+            if (motivo.length() < 5) {
+                throw new ReporteInvalidoException("Indique el motivo de la observación (mínimo 5 caracteres)");
+            }
+            reporte.setMotivoObservacion(motivo);
+        } else {
+            reporte.setMotivoObservacion(null);
+        }
+        reporte.setEstado(nuevo);
+        log.info("ADMIN {} cambió el reporte {} de {} a {}", nombreUsuario, idReporte, actual, nuevo);
+        return ReporteResponseDTO.desde(reporteRepository.save(reporte));
+    }
+
+    private void exigirAdmin(String nombreUsuario) {
+        UsuarioEntity usuario = usuarioRepository.findByNombreUsuario(nombreUsuario)
+                .orElseThrow(() -> new AccesoDenegadoException("Usuario no encontrado"));
+        if (usuario.getRol() != Rol.ADMIN) {
+            throw new AccesoDenegadoException("Solo el administrador puede gestionar los reportes");
+        }
     }
 
     @Transactional
