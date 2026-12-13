@@ -140,6 +140,23 @@ export async function cambiarEstadoReporte(idReporte, estado, motivo = null) {
   return JSON.parse(cuerpo);
 }
 
+/**
+ * ADMIN: la IA lee la foto del comprobante y la compara con lo declarado.
+ * Devuelve { resultado, resumen, campos: [{ campo, declarado, leido, estado }] }.
+ */
+export async function verificarComprobanteConIA(idReporte) {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE}/reportes/${idReporte}/verificar-ia`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const cuerpo = await response.text();
+  if (!response.ok) {
+    throw new Error(extraerMensajeError(cuerpo, response.status));
+  }
+  return JSON.parse(cuerpo);
+}
+
 export async function registrarReporte(datos, urlsFotos, archivos) {
   const formData = new FormData();
   formData.append(

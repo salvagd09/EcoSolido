@@ -24,6 +24,10 @@ public interface ReporteValorizacionRepository extends JpaRepository<ReporteValo
     @EntityGraph(attributePaths = {"empresa", "receptor", "fotos"})
     List<ReporteValorizacionEntity> findAllByOrderByFechaRegistroDescIdReporteDesc();
 
+    /** Un reporte con su receptor y fotos ya cargados (para usarlo fuera de una transacción). */
+    @EntityGraph(attributePaths = {"receptor", "fotos"})
+    Optional<ReporteValorizacionEntity> findConDetalleByIdReporte(Integer idReporte);
+
     /** Bloquea la fila mientras el ADMIN cambia el estado (evita validar dos veces el mismo reporte). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM ReporteValorizacionEntity r WHERE r.idReporte = :idReporte")
