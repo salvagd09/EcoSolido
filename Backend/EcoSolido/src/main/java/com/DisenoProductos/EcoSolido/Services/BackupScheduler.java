@@ -1,13 +1,16 @@
 package com.DisenoProductos.EcoSolido.Services;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import java.io.File;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** Respaldo diario con mysqldump (solo MySQL local). Se apaga con backup.habilitado=false. */
 @Component
+@ConditionalOnProperty(name = "backup.habilitado", havingValue = "true", matchIfMissing = true)
 public class BackupScheduler {
     @Value("${spring.datasource.password}")
     private String dbPassword;

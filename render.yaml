@@ -1,0 +1,46 @@
+# Blueprint de Render: crea el backend (Docker) y el frontend (sitio estático).
+# En Render: New > Blueprint > elige este repositorio. Las variables con "sync: false"
+# se piden al crear el Blueprint (son secretas o dependen de tus cuentas).
+services:
+  - type: web
+    name: ecosolido-backend
+    runtime: docker
+    plan: free
+    rootDir: Backend/EcoSolido
+    dockerfilePath: ./Dockerfile
+    envVars:
+      # PostgreSQL (Neon o Supabase), formato JDBC: jdbc:postgresql://<host>/<base>?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: TOKEN_SECRET_VALUE
+        generateValue: true
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # URL del frontend en Render (si cambias el nombre del sitio, cámbiala aquí también)
+      - key: CORS_ORIGENES
+        value: https://ecosolido-frontend.onrender.com
+
+  - type: web
+    name: ecosolido-frontend
+    runtime: static
+    rootDir: frontend/Web-app
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # React Router: cualquier ruta (/dashboard, /gestion...) carga index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # URL del backend en Render, p. ej. https://ecosolido-backend.onrender.com
+      - key: VITE_API_URL
+        sync: false
+      # Vite 8 necesita Node 20.19 o superior
+      - key: NODE_VERSION
+        value: "22"

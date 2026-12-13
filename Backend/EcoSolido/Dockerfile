@@ -16,12 +16,11 @@ RUN mvn -DskipTests package
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
-RUN apt-get update && apt-get install -y \
-    mysql-client \
-    && rm -rf /var/lib/apt/lists/
 
 ENV PORT=8080
 ENV SPRING_PROFILES_ACTIVE=prod
+# Plan gratuito de Render (512 MB): que Java use como máximo el 75 % de la memoria
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
 
 COPY --from=builder /app/target/*.jar /app/app.jar
 
