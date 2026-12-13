@@ -27,6 +27,6 @@ scripts:
 
       });\r
 
-      pm.collectionVariables.set(\"token\", data.token);\r\n"
+      pm.collectionVariables.set(\"tokenEmpresa\", data.token);\r\n"
     language: text/javascript
 order: 1000

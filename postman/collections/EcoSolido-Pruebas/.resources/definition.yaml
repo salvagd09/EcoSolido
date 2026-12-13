@@ -12,9 +12,6 @@ variables:
   - key: nuevoTelefono
     value: ""
     disabled: false
-  - key: token
-    secret: true
-    disabled: false
   - key: receptorId
     value: ""
     disabled: false
@@ -36,9 +33,21 @@ variables:
   - key: idReporte2
     value: ""
     disabled: false
+  - key: tokenEmpresa
+    value: ""
+    disabled: false
+  - key: receptorDemoId
+    value: ""
+    disabled: false
+  - key: reporteOkId
+    value: ""
+    disabled: false
+  - key: reportePesoMalId
+    value: ""
+    disabled: false
 auth:
   - id: 86f23be0-4504-473b-9e86-f2507cdc5f8e
     type: bearer
     name: Bearer Token
     credentials:
-      token: "{{tokenAdmin}}"
+      token: "{{tokenEmpresa}}"

@@ -98,4 +98,4 @@ scripts:
       pm.collectionVariables.set(\"idReporte\", r.idReporte);"
     language: text/javascript
 examples: .resources/Registrar_Reporte.resources/examples
-order: 8000
+order: 9000

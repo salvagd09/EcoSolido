@@ -13,10 +13,17 @@ body:
     }"
 scripts:
   - type: afterResponse
-    code: "pm.test(\"Responde 401\", () => {\r
+    code: |-
+      pm.test("Responde 401", () => {
+          pm.response.to.have.status(401);
+      });
 
-      \    pm.response.to.have.status(401);\r
+      pm.test("Response time is less than 500ms", () => {
+          pm.expect(pm.response.responseTime).to.be.below(500);
+      });
 
-      });\r\n"
+      pm.test("Content-Type is present", () => {
+          pm.response.to.have.header("Content-Type");
+      });
     language: text/javascript
 order: 2000

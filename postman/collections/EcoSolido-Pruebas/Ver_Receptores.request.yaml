@@ -12,6 +12,14 @@ scripts:
 
       })\r
 
-      pm.collectionVariables.set(\"receptorId\", pm.response.json()[0].id);"
+      pm.collectionVariables.set(\"receptorId\", pm.response.json()[0].id);\r
+
+      const receptor = pm.response.json().find(r => r.ruc ===
+      \"20600000064\");\r
+
+      pm.test(\"Existe el receptor demo\", () =>
+      pm.expect(receptor).to.exist);\r
+
+      pm.collectionVariables.set(\"receptorDemoId\", receptor.idReceptor);"
     language: text/javascript
 order: 6000

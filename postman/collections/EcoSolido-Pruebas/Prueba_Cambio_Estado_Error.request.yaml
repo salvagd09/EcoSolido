@@ -65,4 +65,4 @@ scripts:
           pm.collectionVariables.set("puntosAntes", res.json().puntos);
       });
     language: text/javascript
-order: 13000
+order: 14000

@@ -24,7 +24,8 @@ scripts:
 
       pm.test(\"Es el mismo reporte\", () => {\r
 
-      \    pm.expect(r.idReporte).to.eql(Number(pm.collectionVariables.get(\"idReporte\")));\r
+      \    pm.expect(r.idReporte).to.eql(Number(pm.collectionVariables.get(\"id\
+      Reporte\")));\r
 
       });\r
 
@@ -45,4 +46,4 @@ scripts:
       });"
     language: text/javascript
 examples: .resources/Prueba_Cambio_Estado2.resources/examples
-order: 11140
+order: 12000
