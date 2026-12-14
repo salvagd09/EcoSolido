@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { IconNube } from './icons'
 import './RegistrarReporte.css'
 import HelpModal from './HelpModal'
+import SelectorFecha from './SelectorFecha'
 
 const SuccessModal = lazy(() => import('./SuccessModal'))
 const WarningModal = lazy(() => import('./WarningModal'))
@@ -309,13 +310,11 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
 
           <div className="registrar__field">
             <label htmlFor="fechaEntrega">Fecha de entrega <span style={{ color: '#ff7a00' }}>*</span></label>
-            <input
-              type="date"
+            <SelectorFecha
               id="fechaEntrega"
               max={hoy()}
               value={fechaEntrega}
-              onChange={e => setFechaEntrega(e.target.value)}
-              required
+              onChange={setFechaEntrega}
             />
           </div>
 
