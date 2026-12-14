@@ -1,64 +1,17 @@
 .selector-fecha {
   --sf-finde: #1565c0;
-  position: relative;
+  align-self: center;
   width: 100%;
+  max-width: 340px;
+  padding: 14px;
+  background: var(--color-bg-white);
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
 }
 
 [data-theme="dark"] .selector-fecha {
   --sf-finde: #93c5fd;
-}
-
-.selector-fecha__campo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 2px solid var(--color-border);
-  border-radius: 5px;
-  background: var(--color-bg-white);
-  color: var(--color-text);
-  font: inherit;
-  font-size: calc(1rem * var(--font-scale, 1));
-  text-align: left;
-  cursor: pointer;
-}
-
-.selector-fecha__campo:hover,
-.selector-fecha__campo[aria-expanded="true"] {
-  border-color: var(--color-border-focus);
-}
-
-.selector-fecha__campo:focus-visible {
-  outline: none;
-  border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(46, 150, 50, 0.2);
-}
-
-.selector-fecha__icono {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--color-btn-primary);
-}
-
-.selector-fecha__texto::first-letter {
-  text-transform: uppercase;
-}
-
-.selector-fecha__panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 50;
-  width: 300px;
-  max-width: 100%;
-  padding: 14px;
-  background: var(--color-bg-white);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  color: var(--color-text);
 }
 
 .selector-fecha__cabecera {
@@ -159,7 +112,9 @@
 
 .selector-fecha__pie {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--color-border);
@@ -182,4 +137,14 @@
 
 .selector-fecha__hoy:hover {
   background: var(--color-accent-green-light);
+}
+
+.selector-fecha__elegida {
+  font-size: calc(0.85rem * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.selector-fecha__elegida::first-letter {
+  text-transform: uppercase;
 }

@@ -309,7 +309,7 @@ export default function RegistrarReportes({ onReporteRegistrado }) {
           </fieldset>
 
           <div className="registrar__field">
-            <label htmlFor="fechaEntrega">Fecha de entrega <span style={{ color: '#ff7a00' }}>*</span></label>
+            <label id="fechaEntrega-label">Fecha de entrega <span style={{ color: '#ff7a00' }}>*</span></label>
             <SelectorFecha
               id="fechaEntrega"
               max={hoy()}
