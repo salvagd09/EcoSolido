@@ -507,3 +507,104 @@
   font-weight: bold;
   margin-top: 0.5rem;
 }
+/* Buscador de direcciones */
+.location-picker-modal__search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 1rem;
+}
+
+.location-picker-modal__search-label {
+  font-weight: 600;
+  font-size: calc(0.85rem * var(--font-scale, 1));
+  color: var(--color-text, #333);
+}
+
+.location-picker-modal__search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.location-picker-modal__search-input {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--color-border, #ccc);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: calc(0.95rem * var(--font-scale, 1));
+  color: var(--color-text, #333);
+  background: var(--color-bg-white, #fff);
+}
+
+.location-picker-modal__search-input:focus {
+  outline: none;
+  border-color: #28a745;
+  box-shadow: 0 0 0 3px rgba(46, 150, 50, 0.15);
+}
+
+.location-picker-modal__search-btn {
+  background: #28a745;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0 1.1rem;
+  font-size: calc(0.95rem * var(--font-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.location-picker-modal__search-btn:hover:not(:disabled) {
+  background: #218838;
+}
+
+.location-picker-modal__search-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.location-picker-modal__search-error {
+  color: #b45309;
+  background: #fef3c7;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 0;
+  font-size: calc(0.85rem * var(--font-scale, 1));
+}
+
+.location-picker-modal__search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border, #ddd);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.location-picker-modal__search-results li + li {
+  border-top: 1px solid var(--color-border, #ddd);
+}
+
+.location-picker-modal__search-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--color-bg-white, #fff);
+  color: var(--color-text, #333);
+  border: none;
+  padding: 8px 10px;
+  font-size: calc(0.85rem * var(--font-scale, 1));
+  cursor: pointer;
+}
+
+.location-picker-modal__search-results button:hover,
+.location-picker-modal__search-results button:focus-visible {
+  background: #e8f5e9;
+}
+
+.location-picker-modal__search-hint {
+  margin: 0;
+  color: var(--color-text-secondary, #666);
+  font-size: calc(0.8rem * var(--font-scale, 1));
+}
