@@ -1,6 +1,7 @@
 package com.DisenoProductos.EcoSolido.Security;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,14 +42,14 @@ public class SecurityConfig {
     }
 
     // ← agrega este método
+    /** Orígenes permitidos: propiedad app.cors.origenes (variable CORS_ORIGENES en producción). */
+    @Value("${app.cors.origenes}")
+    private List<String> origenesPermitidos;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://127.0.0.1:5173",
-                "https://ecosolido-frontend.onrender.com"
-        ));
+        config.setAllowedOrigins(origenesPermitidos.stream().map(String::trim).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
