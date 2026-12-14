@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Rectangle, useMapEvents, useMap } from 'react-leaflet';
+import { LIMITES_LEAFLET } from '../utils/limitesCarabayllo';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import './LeafletMap.css';
@@ -192,10 +193,18 @@ export default function LeafletMap({
           doubleClickZoom
           boxZoom={false}
           keyboard={false}
+          maxBounds={LIMITES_LEAFLET}
+          maxBoundsViscosity={1.0}
+          minZoom={11}
         >
           <TileLayer
             attribution="&copy; <a href='https://www.openstreetmap.org/'>OpenStreetMap</a> contributors"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          <Rectangle
+            bounds={LIMITES_LEAFLET}
+            interactive={false}
+            pathOptions={{ color: '#28a745', weight: 2, dashArray: '6 6', fill: false }}
           />
           <MapMarker 
             position={position} 
