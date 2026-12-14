@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Registrarse.css'
 import LocationPicker from './LocationPicker'
