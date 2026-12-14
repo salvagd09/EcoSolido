@@ -75,8 +75,8 @@
   padding: 0.5rem 1rem;
   border-radius: 4px;
   cursor: pointer;
-  font-size: calc(0.95rem * var(--font-scale, 1));
-  font-weight: 500;
+  font-size: calc(0.8rem * var(--font-scale, 1));
+  font-weight: 400;
   transition: background 0.2s ease;
   white-space: nowrap;
 }
