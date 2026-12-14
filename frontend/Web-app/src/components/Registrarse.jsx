@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Registrarse.css'
 import LocationPicker from './LocationPicker'
@@ -220,7 +219,7 @@ export default function Registrarse() {
                             required
                         />
                     </div>
-                    <div className="registrar__field">
+                    <div className="registrarse__field">
                         <LocationPicker
                         value={ubicacion}
                         onConfirm={setUbicacion}/>
