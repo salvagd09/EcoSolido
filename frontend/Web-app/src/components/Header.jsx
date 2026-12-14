@@ -22,6 +22,8 @@ export default function Header({ onMenuClick,onLogout }) {
   const [showCerrarSModal, setShowCerrarSModal] = useState(false)
   const { logout, user } = useAuth();
   const nombreUsuario = user?.nombreUsuario || localStorage.getItem("nombreUsuario")
+  // Los puntos son de las empresas: el ADMIN no los tiene
+  const esAdmin = (user?.rol || localStorage.getItem("rol")) === 'ADMIN'
   const [puntos, setPuntos] = useState(0)
   useEffect(() => {
     const root = document.documentElement
@@ -34,6 +36,7 @@ export default function Header({ onMenuClick,onLogout }) {
     }
   }, [temaOscuro])
   useEffect(() => {
+    if (esAdmin) return
     async function cargarPuntos() {
         try {
             const resultado = await obtenerPuntosUsuario()
@@ -44,7 +47,7 @@ export default function Header({ onMenuClick,onLogout }) {
         }
     }
     cargarPuntos()
-  }, [])
+  }, [esAdmin])
   function toggleTema() {
     setTemaOscuro(prev => !prev)
   }
@@ -87,7 +90,7 @@ export default function Header({ onMenuClick,onLogout }) {
         <button type="button" className="header__icon-btn" aria-label="Perfil de usuario">
           <IconUsuario />
           <span className="header__username">{nombreUsuario}</span>
-          <span className="header__points">⭐ {puntos} pts</span>
+          {!esAdmin && <span className="header__points">⭐ {puntos} pts</span>}
         </button>
         <button
           type="button"
