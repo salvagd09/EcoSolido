@@ -45,6 +45,9 @@ public class UsuarioService {
         if (dto.getLatitud() == null || dto.getLongitud() == null) {
             throw new RuntimeException("Debe indicar la ubicación de su local");
         }
+        if (!LimitesCarabayllo.contiene(dto.getLatitud(), dto.getLongitud())) {
+            throw new RuntimeException("La ubicación de su local debe estar dentro del distrito de Carabayllo");
+        }
         // 2. Armar el usuario (nombre y apellido = persona de contacto)
         UsuarioEntity usuario = new UsuarioEntity();
         usuario.setRuc(datosRuc.ruc());

@@ -3,6 +3,7 @@ import './LocationPicker.css';
 import LeafletMap from './LeafletMap';
 import WarningModal from './WarningModal';
 import { reverseGeocode } from '../utils/reverseGeocode';
+import { CENTRO_CARABAYLLO, MENSAJE_FUERA_DE_CARABAYLLO, estaEnCarabayllo } from '../utils/limitesCarabayllo';
 
 export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,6 +27,11 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
   const confirmLocation = () => {
     if (!coords.lat || !coords.lng) {
       setWarningMessage('No hay una ubicación seleccionada. Seleccione un punto en el mapa o use el GPS.');
+      setShowWarning(true);
+      return;
+    }
+    if (!estaEnCarabayllo(coords.lat, coords.lng)) {
+      setWarningMessage(MENSAJE_FUERA_DE_CARABAYLLO + ' Mueva el marcador dentro de la zona marcada en el mapa.');
       setShowWarning(true);
       return;
     }
@@ -151,6 +157,11 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude, accuracy } = pos.coords;
+        if (!estaEnCarabayllo(latitude, longitude)) {
+          setIsGettingGPS(false);
+          setGpsError('Su ubicación actual está fuera de Carabayllo. ' + MENSAJE_FUERA_DE_CARABAYLLO + ' Seleccione el punto manualmente en el mapa.');
+          return;
+        }
         setCoords({ lat: latitude.toFixed(6), lng: longitude.toFixed(6) });
         setIsGettingGPS(false);
         setLeafletKey((k) => k + 1);
@@ -195,7 +206,7 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
       <div className="location-picker__status"  style={{ '--font-scale': fontScale }} >
         <div className="location-picker__status-header">
           <div className="location-picker__title-group">
-            <label className="location-picker__label">UBICACIÓN DE LA INCIDENCIA:</label>
+            <label className="location-picker__label">UBICACIÓN DEL LOCAL (CARABAYLLO):</label>
             <span className="location-picker__required">*</span>
           </div>
           <button
@@ -240,7 +251,7 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
           <div className="location-picker-modal__map-container">
             <LeafletMap
               key={leafletKey}
-              initialPosition={coords.lat ? { lat: parseFloat(coords.lat), lng: parseFloat(coords.lng) } : { lat: -11.87, lng: -77.03 }}
+              initialPosition={coords.lat ? { lat: parseFloat(coords.lat), lng: parseFloat(coords.lng) } : CENTRO_CARABAYLLO}
               onSelect={handleMapSelect}
               onSearchResult={handleSearchResult}
               onSearchError={handleSearchError}
