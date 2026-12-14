@@ -27,9 +27,6 @@ export default function Registrarse() {
         confirmarContrasena: '',
         pregunta: '',
         respuesta: '',
-        latitud: ubicacion.lat,
-        longitud: ubicacion.lng,
-        direccionTexto: ubicacion.address,
     });
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
@@ -84,7 +81,10 @@ export default function Registrarse() {
                     nombreUsuario: formData.nombreUsuario,
                     contrasena: formData.contrasena,
                     preguntaSeguridad: formData.pregunta,
-                    respuestaPregunta: formData.respuesta
+                    respuestaPregunta: formData.respuesta,
+                    latitud: ubicacion.lat,
+                    longitud: ubicacion.lng,
+                    direccionTexto: ubicacion.address
                 })
             });
 
@@ -222,7 +222,6 @@ export default function Registrarse() {
                     </div>
                     <div className="registrar__field">
                         <LocationPicker
-                        key={leafletKey}
                         value={ubicacion}
                         onConfirm={setUbicacion}/>
                     </div>
