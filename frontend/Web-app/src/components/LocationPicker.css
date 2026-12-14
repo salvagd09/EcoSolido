@@ -19,9 +19,9 @@
 }
 .location-picker__status-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   width: 100%;
 }
 
@@ -39,7 +39,6 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
   margin: 0;
-  white-space: nowrap;
 }
 
 .location-picker__required {
@@ -72,10 +71,11 @@
   background: #ff7a00;
   color: #fff;
   border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 8px);
   cursor: pointer;
-  font-size: calc(0.95rem * var(--font-scale, 1));
+  font-size: calc(1rem * var(--font-scale, 1));
   font-weight: 500;
   transition: background 0.2s ease;
   white-space: nowrap;
@@ -112,10 +112,11 @@
   background: #6c757d;
   color: #fff;
   border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 8px);
   cursor: pointer;
-  font-size: calc(0.95rem * var(--font-scale, 1));
+  font-size: calc(1rem * var(--font-scale, 1));
   font-weight: 500;
   transition: background 0.2s ease;
   white-space: nowrap;

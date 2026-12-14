@@ -220,7 +220,7 @@ export default function Registrarse() {
                             required
                         />
                     </div>
-                    <div className="registrar__field">
+                    <div className="registrarse__field">
                         <LocationPicker
                         value={ubicacion}
                         onConfirm={setUbicacion}/>
