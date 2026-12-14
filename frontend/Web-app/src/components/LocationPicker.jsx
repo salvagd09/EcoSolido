@@ -3,6 +3,7 @@ import './LocationPicker.css';
 import LeafletMap from './LeafletMap';
 import WarningModal from './WarningModal';
 import { reverseGeocode } from '../utils/reverseGeocode';
+import { buscarDireccion } from '../utils/buscarDireccion';
 import { CENTRO_CARABAYLLO, MENSAJE_FUERA_DE_CARABAYLLO, estaEnCarabayllo } from '../utils/limitesCarabayllo';
 
 export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
@@ -17,6 +18,10 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
   const [isGettingGPS, setIsGettingGPS] = useState(false);
   const [leafletKey, setLeafletKey] = useState(0);
   const [gpsError, setGpsError] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
+  const [resultados, setResultados] = useState([]);
+  const [buscando, setBuscando] = useState(false);
+  const [errorBusqueda, setErrorBusqueda] = useState('');
   // Confirm button enabled only when there is a valid location
   const isLocationReady = coords.lat && coords.lng;
 
@@ -84,6 +89,9 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
     // Reset errors and stale data
     setGpsError(null);
     setSearchError('');
+    setBusqueda('');
+    setResultados([]);
+    setErrorBusqueda('');
     setAddress('');
     setCoords({ lat: '', lng: '' });
     // Reset map key to remount LeafletMap
@@ -190,6 +198,34 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
     );
   };
 
+  const handleBuscar = async () => {
+    const texto = busqueda.trim();
+    if (texto.length < 3 || buscando) return;
+    setBuscando(true);
+    setErrorBusqueda('');
+    setResultados([]);
+    try {
+      const encontrados = await buscarDireccion(texto);
+      if (encontrados.length === 0) {
+        setErrorBusqueda('No se encontró esa dirección en Carabayllo. Pruebe con el nombre de la avenida o calle (por ejemplo, "Av. Túpac Amaru") o marque el punto en el mapa.');
+      }
+      setResultados(encontrados);
+    } catch {
+      setErrorBusqueda('No se pudo buscar en este momento. Marque el punto directamente en el mapa.');
+    } finally {
+      setBuscando(false);
+    }
+  };
+
+  const elegirResultado = (r) => {
+    setCoords({ lat: r.lat.toFixed(6), lng: r.lng.toFixed(6) });
+    setAddress(r.direccion);
+    setResultados([]);
+    setErrorBusqueda('');
+    setGpsError(null);
+    setLeafletKey((k) => k + 1);
+  };
+
   const handleMapSelect = useCallback((c) => {
     setCoords({
       lat: c.lat.toFixed(6),
@@ -248,6 +284,52 @@ export default function LocationPicker({ value, onConfirm, fontScale = 1 }) {
               ⚠️ {gpsError}
             </p>
           )}
+          <div className="location-picker-modal__search">
+            <label htmlFor="lp-busqueda" className="location-picker-modal__search-label">
+              O busque la dirección de su local
+            </label>
+            <div className="location-picker-modal__search-row">
+              <input
+                id="lp-busqueda"
+                type="search"
+                className="location-picker-modal__search-input"
+                placeholder="Ej.: Av. Túpac Amaru 4500"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    // Evita enviar el formulario de registro y confirmar la ubicación
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleBuscar();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="location-picker-modal__search-btn"
+                onClick={handleBuscar}
+                disabled={buscando || busqueda.trim().length < 3}
+              >
+                {buscando ? 'Buscando...' : 'Buscar'}
+              </button>
+            </div>
+            {errorBusqueda && <p className="location-picker-modal__search-error">{errorBusqueda}</p>}
+            {resultados.length > 0 && (
+              <ul className="location-picker-modal__search-results">
+                {resultados.map((r) => (
+                  <li key={`${r.lat},${r.lng}`}>
+                    <button type="button" onClick={() => elegirResultado(r)}>
+                      {r.direccion}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="location-picker-modal__search-hint">
+              Después de elegir, revise que el marcador esté sobre su local y arrástrelo si hace falta.
+            </p>
+          </div>
           <div className="location-picker-modal__map-container">
             <LeafletMap
               key={leafletKey}
