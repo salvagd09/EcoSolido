@@ -13,7 +13,8 @@ COPY mvnw.cmd .
 
 RUN mvn -DskipTests package
 
-FROM eclipse-temurin:21-jre
+# Se ejecuta con Java 25 (la misma versión que en local, donde la conexión SSL a Supabase funciona)
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
