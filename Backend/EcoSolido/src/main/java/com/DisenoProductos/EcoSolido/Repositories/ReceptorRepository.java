@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ReceptorRepository extends JpaRepository<ReceptorEntity, Integer> {
     List<ReceptorEntity> findByActivoTrueOrderByRazonSocialAsc();
+    java.util.Optional<ReceptorEntity> findByRuc(String ruc);
 }

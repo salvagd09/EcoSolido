@@ -25,6 +25,9 @@ services:
       # URL del frontend en Render (si cambias el nombre del sitio, cámbiala aquí también)
       - key: CORS_ORIGENES
         value: https://ecosolido-frontend.onrender.com
+      # Modo demo: accesos directos como Empresa/Administrador con datos ficticios (se restablecen a diario)
+      - key: DEMO_HABILITADA
+        value: "true"
 
   - type: web
     name: ecosolido-frontend
@@ -44,3 +47,6 @@ services:
       # Vite 8 necesita Node 20.19 o superior
       - key: NODE_VERSION
         value: "22"
+      # Muestra los botones de la demo en el login (requiere DEMO_HABILITADA=true en el backend)
+      - key: VITE_DEMO
+        value: "true"
