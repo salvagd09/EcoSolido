@@ -249,3 +249,102 @@
     font-size: 0.95rem;
   }
 }
+/* Acceso directo a la demo (VITE_DEMO=true) */
+.login__demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.login__demo-titulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.login__demo-botones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login__demo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 2px solid var(--color-btn-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.login__demo-btn--empresa {
+  background: var(--color-btn-primary);
+  color: #fff;
+}
+
+.login__demo-btn--empresa:hover:not(:disabled) {
+  background: var(--color-btn-primary-hover);
+  border-color: var(--color-btn-primary-hover);
+}
+
+.login__demo-btn--admin {
+  background: var(--color-bg-white);
+  color: var(--color-text);
+}
+
+.login__demo-btn--admin:hover:not(:disabled) {
+  background: var(--color-accent-green-light);
+}
+
+.login__demo-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login__demo-btn:focus-visible {
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.login__demo-btn-rol {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.login__demo-btn-desc {
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.login__demo-nota {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.login__demo-separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.login__demo-separador::before,
+.login__demo-separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}

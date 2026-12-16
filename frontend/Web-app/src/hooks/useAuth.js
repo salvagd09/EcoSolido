@@ -45,22 +45,8 @@ export function AuthProvider({ children }) {
     setIsLoading(false);
   }, []);
 
-  // Función de login
-  const login = useCallback(async (nombreUsuario, contrasena) => {
-    try {
-      const respuesta = await fetch(`${API_BASE}/usuario/autenticar`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombreUsuario, contrasena })
-      });
-
-      if (!respuesta.ok) {
-        const errorText = await respuesta.text();
-        throw new Error(errorText);
-      }
-
-      const data = await respuesta.json();
-      
+  // Guarda la sesión que devuelve el backend (login normal o acceso demo)
+  const guardarSesion = useCallback((data, esDemo) => {
       // Guardar token y usuario
       localStorage.setItem('token', data.token);
       localStorage.setItem('nombreUsuario', data.nombreUsuario);
@@ -80,15 +66,52 @@ export function AuthProvider({ children }) {
       };
       localStorage.setItem('permissions', JSON.stringify(userPermissions));
       
+      if (esDemo) {
+        localStorage.setItem('modoDemo', 'true');
+      } else {
+        localStorage.removeItem('modoDemo');
+      }
+
       setIsAuthenticated(true);
       setUser({ nombreUsuario: data.nombreUsuario, puntos: 0, rol: data.rol, giro: data.giro ?? null });
       setPermissions(userPermissions);
-      
+  }, []);
+
+  // Llama al backend y guarda la sesión; devuelve { success, rol } o { success: false, error }
+  const iniciarSesion = useCallback(async (url, opciones, esDemo) => {
+    try {
+      const respuesta = await fetch(url, opciones);
+
+      if (!respuesta.ok) {
+        const errorText = await respuesta.text();
+        throw new Error(errorText);
+      }
+
+      const data = await respuesta.json();
+      guardarSesion(data, esDemo);
       return { success: true, rol: data.rol };
     } catch (error) {
       return { success: false, error: error.message==="Failed to fetch" ? "Error en el servidor.Vuelva a ingresar más tarde.":error.message };
     }
-  },[]);
+  }, [guardarSesion]);
+
+  // Función de login
+  const login = useCallback((nombreUsuario, contrasena) => iniciarSesion(
+    `${API_BASE}/usuario/autenticar`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombreUsuario, contrasena })
+    },
+    false
+  ), [API_BASE, iniciarSesion]);
+
+  // Acceso directo a la demo (solo si el backend tiene DEMO_HABILITADA=true). rol: 'empresa' | 'admin'
+  const entrarDemo = useCallback((rol) => iniciarSesion(
+    `${API_BASE}/demo/entrar/${rol}`,
+    { method: 'POST' },
+    true
+  ), [API_BASE, iniciarSesion]);
 
   // Función de logout
   const logout = useCallback(() => {
@@ -98,6 +121,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('permissions');
     localStorage.removeItem('rol');
   localStorage.removeItem('giro');
+    localStorage.removeItem('modoDemo');
     setIsAuthenticated(false);
     setUser(null);
     setPermissions({
@@ -141,6 +165,7 @@ export function AuthProvider({ children }) {
     isLoading,
     permissions,
     login,
+    entrarDemo,
     logout,
     hasPermission,
     isAdmin,

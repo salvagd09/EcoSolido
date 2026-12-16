@@ -4,6 +4,7 @@ import com.DisenoProductos.EcoSolido.Models.Entities.ReceptorEntity;
 import com.DisenoProductos.EcoSolido.Models.States.TipoReceptor;
 import com.DisenoProductos.EcoSolido.Repositories.ReceptorRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
  * Datos ficticios: los RUC tienen dígito verificador válido pero no son empresas reales.
  */
 @Component
+@Order(1) // antes que DatosDemo, que usa estos receptores
 public class ReceptoresIniciales implements CommandLineRunner {
     private final ReceptorRepository receptorRepository;
 

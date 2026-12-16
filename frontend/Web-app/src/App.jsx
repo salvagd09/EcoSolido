@@ -20,6 +20,9 @@ import DefaultRedirect from './components/DefaultRedirect'
 function MainLayout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [reportes, setReportes] = useState([])
+  const [modoDemo] = useState(() => {
+    try { return localStorage.getItem('modoDemo') === 'true' } catch { return false }
+  })
   const navigate = useNavigate()
 
   function toggleMenu() {
@@ -46,6 +49,11 @@ function MainLayout() {
   return (
     <div className="app">
       <Header onMenuClick={toggleMenu} onLogout={() => window.location.href = '/login'} />
+      {modoDemo && (
+        <div className="app__demo-banner" role="status">
+          Modo demo: los datos son ficticios y se restablecen cada día.
+        </div>
+      )}
       <div className="app__body">
         <Sidebar isOpen={menuAbierto} onClose={cerrarMenu} />
         <div className="app__content">
